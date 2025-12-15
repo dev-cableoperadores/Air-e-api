@@ -55,8 +55,11 @@ class registro_pago(models.Model):
     periodo_pago = models.DateField(verbose_name='Periodo pago')
     monto_pagado = models.DecimalField(max_digits=20, decimal_places=2)
     observaciones = models.TextField(blank=True, null=True)
-    Fecha_aplicacion = models.DateField(max_length=50, verbose_name='Fecha de aplicacion', blank=True, null=True)
-    Fecha_confirmacion = models.DateField(blank=True, null=True, verbose_name='Fecha de confirmacion')
+    fecha_aplicacion = models.DateField(max_length=50, verbose_name='Fecha de aplicacion', blank=True, null=True)
+    fecha_confirmacion = models.DateField(blank=True, null=True, verbose_name='Fecha de confirmacion')
+    fecha_indicador_recaudo = models.DateField(blank=True, null=True, verbose_name='Fecha indicador de recaudo')
+    factura_interes = models.BooleanField(default=False, verbose_name='Factura interés', blank=True, null=True)
+    interes_gravado_iva = models.BooleanField(default=False, verbose_name='Interés gravado IVA', blank=True, null=True)
 
     def __str__(self):
         return f"Registro de pago para {self.facturacion.Num_factura} - {self.fecha_pago}"
