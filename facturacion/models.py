@@ -30,8 +30,7 @@ class Facturacion(models.Model):
     )
     Factura_aceptada = models.BooleanField(default=True, verbose_name='Factura Aceptada')
     Factura_CRC = models.BooleanField(default=False, verbose_name='Factura CRC')
-    Fecha_aplicacion = models.DateField(max_length=50, verbose_name='Fecha de aplicacion', blank=True, null=True)
-    Fecha_confirmacion = models.DateField(blank=True, null=True, verbose_name='Fecha de confirmacion')
+    
     #monto_total = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Monto Total', default=0.00)
     # Este campo se calcula dinámicamente o se actualiza al registrar pagos
     #monto_pendiente = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, verbose_name='Monto Pendiente')
@@ -56,6 +55,8 @@ class registro_pago(models.Model):
     periodo_pago = models.DateField(verbose_name='Periodo pago')
     monto_pagado = models.DecimalField(max_digits=20, decimal_places=2)
     observaciones = models.TextField(blank=True, null=True)
+    Fecha_aplicacion = models.DateField(max_length=50, verbose_name='Fecha de aplicacion', blank=True, null=True)
+    Fecha_confirmacion = models.DateField(blank=True, null=True, verbose_name='Fecha de confirmacion')
 
     def __str__(self):
         return f"Registro de pago para {self.facturacion.Num_factura} - {self.fecha_pago}"

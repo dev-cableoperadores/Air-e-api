@@ -44,7 +44,7 @@ class ContratoFilter(django_filters.FilterSet):
 
 
 class ContratoViewSet(generics.ListCreateAPIView):
-    queryset = Contratos.objects.all()
+    queryset = Contratos.objects.all().order_by('-inicio_vigencia')
     serializer_class = ContratoSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
     pagination_class = CustomLimitOffsetPagination
