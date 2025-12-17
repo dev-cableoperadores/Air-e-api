@@ -7,6 +7,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
 from rest_framework.response import Response
 from cableoperadores.views import CustomLimitOffsetPagination
+from API.permissions import IsGroupMemberForWriteAndDelete
 from django.core.cache import cache
 
 CACHE_TTL = 60 * 15
@@ -46,6 +47,7 @@ class FacturaListCreateView(generics.ListCreateAPIView):
     search_fields = ['cableoperador__id','Num_factura','estado','cableoperador__nombre']
     ordering_fields = ['Fecha_facturacion', 'Mes_uso', 'estado']
     pagination_class = CustomLimitOffsetPagination
+    permission_classes = [IsGroupMemberForWriteAndDelete]
     def get_queryset(self):
         """
         Sobrescribe el queryset para filtrar por cableoperador si se provee el parámetro.
@@ -117,10 +119,12 @@ class RegistroPagoListCreateView(generics.ListCreateAPIView):
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['facturacion__Num_factura']
     ordering_fields = ['fecha_pago']
+    permission_classes = [IsGroupMemberForWriteAndDelete]
 
 class RegistroPagoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = registro_pago.objects.all()
     serializer_class = RegistroPagoSerializer
+    permission_classes = [IsGroupMemberForWriteAndDelete]
 
 # class RegistroPagoByFacturaView(generics.ListAPIView):
 #     """Obtener pagos filtrados por factura"""

@@ -43,6 +43,7 @@ class CableoperadoresList(generics.ListCreateAPIView):
     filter_backends = [filters.SearchFilter]
     search_fields = [
         'nombre',
+        'nombre_largo',
         'ciudad',
         'direccion',
         'NIT',
