@@ -58,15 +58,14 @@ class ContratoSerializer(serializers.ModelSerializer):
         fecha_actual = datetime.now().date()
         if obj.fin_vigencia:
             if obj.fin_vigencia < fecha_actual:
-                obj.estado_contrato = 'Vencido'
-                obj.save()
+                if obj.estado_contrato != 'Vencido':
+                    obj.estado_contrato = 'Vencido'
+                    obj.save(update_fields=['estado_contrato'])
+                    print("Estado actualizado a Vencido para el contrato ID:", obj.id)
                 return 'Vencido'
             elif obj.inicio_vigencia <= fecha_actual <= obj.fin_vigencia:
-                # obj.estado_contrato = 'Vigente'
-                # obj.estado_contrato.save()
                 return 'Vigente'
-        else:
-            return obj.estado_contrato
+        return obj.estado_contrato
     def create(self, validated_data):
         nap_data = validated_data.pop('nap', None)
         cable_data = validated_data.pop('cable', None)
