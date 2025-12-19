@@ -1,11 +1,7 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
-from contratos.models import Contratos
+
 # Create your models here.
-SI_NO = [
-    ('si' , 'Sí'),
-    ('no' , 'No'),
-]
 class Facturacion(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE, default=1)
     Mes_uso = models.DateField(verbose_name='Mes de Uso')
@@ -30,19 +26,6 @@ class Facturacion(models.Model):
     )
     Factura_aceptada = models.BooleanField(default=True, verbose_name='Factura Aceptada')
     Factura_CRC = models.BooleanField(default=False, verbose_name='Factura CRC')
-    
-    #monto_total = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Monto Total', default=0.00)
-    # Este campo se calcula dinámicamente o se actualiza al registrar pagos
-    #monto_pendiente = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, verbose_name='Monto Pendiente')
-    # Valor_deuda = models.FloatField(verbose_name='Valor deuda')
-    # Pagado = models.CharField(max_length=50,choices=SI_NO, verbose_name='Pagado?')
-    # Observciones = models.TextField(blank=True, null=True, verbose_name='Observaciones')
-    # Interes_iva = models.CharField(max_length=50,choices=SI_NO, verbose_name='Interes IVA')
-    # Indicador_recaudo = models.DateField(verbose_name='Inducador de recaudo')
-    # Acuerdo_pago = models.CharField(max_length=50,choices=SI_NO, verbose_name='Acuerdo de pago?')
-    # Fecha_acuerdo_pago = models.DateField(verbose_name='Fecha de acuerdo de pago', null=True, blank=True)
-    # Fecha_pago_AP = models.DateField(verbose_name='Fecha de pago acuerdo de pago', null=True, blank=True)
-    
     
     def __str__(self):
         return f"Factura {self.Num_factura} - {self.cableoperador.nombre} - {self.pk}"

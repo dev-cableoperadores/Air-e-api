@@ -3,7 +3,7 @@ from .models import *
 from django.db import transaction
 from cableoperadores.serializers import *
 from cableoperadores.models import Cableoperadores
-from datetime import datetime, date, timedelta
+from datetime import datetime
 
 class CajaEmpalmeSerializer(serializers.ModelSerializer):
     class Meta:

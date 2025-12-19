@@ -1,6 +1,7 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
 from django.core.exceptions import ValidationError
+
 # Create your models here.
 class Cable(models.Model):
     # La clave OneToOneField asegura que solo haya un registro de Cable por Contrato

@@ -31,7 +31,6 @@ ALLOWED_HOSTS = []
 
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -69,14 +68,12 @@ MIDDLEWARE = [
 #     "http://localhost:5500",  # Si usas localhost en lugar de 127.0.0.1
 #     # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
 # ]
-
 # Si quieres permitir que cualquier origen acceda (solo recomendado para desarrollo/pruebas)
 CORS_ALLOW_ALL_ORIGINS = True
 # 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
 CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:5500', # Permite que este origen haga POST/PUT/DELETE
     'http://localhost:5500',
-    'https://adrian04g.github.io/Air-e-app/'
     # Si tienes un subdominio o usas HTTPS, añádelo aquí
     # 'https://*.example.com',
 ]
@@ -140,15 +137,6 @@ load_dotenv()
 #         'ENGINE': 'django.db.backends.sqlite3',
 #         'NAME': BASE_DIR / 'db.sqlite3',
 #     }
-# }
-# import dj_database_url
-# from decouple import config # Si usas python-decouple
-
-# # Opción A: Usando URL string (Recomendado para Supabase)
-# DATABASES = {
-#     'default': dj_database_url.config(
-#         default=config('DATABASE_URL')
-#     )
 # }
 CACHES = {
     'default': {

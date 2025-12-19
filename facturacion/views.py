@@ -1,11 +1,10 @@
-from django.shortcuts import render
 from .models import *
 from .serializers import *
 # Create your views here.
 from rest_framework import generics, filters
-from django_filters.rest_framework import DjangoFilterBackend
-import django_filters
 from rest_framework.response import Response
+import django_filters
+from django_filters.rest_framework import DjangoFilterBackend
 from cableoperadores.views import CustomLimitOffsetPagination
 from API.permissions import IsGroupMemberForWriteAndDelete
 from django.core.cache import cache
@@ -39,6 +38,7 @@ class FacturaFilter(django_filters.FilterSet):
     class Meta:
         model = Facturacion
         fields = ['estado', 'cableoperador']
+        
 # --- FACTURAS ---
 class FacturaListCreateView(generics.ListCreateAPIView):
     serializer_class = FacturaSerializer
@@ -96,22 +96,6 @@ class FacturaDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Facturacion.objects.all()
     serializer_class = FacturaSerializer
 
-class FacturaByCableoperadorView(generics.ListAPIView):
-    """Obtener facturas filtradas por cableoperador"""
-    serializer_class = FacturaSerializer
-    filter_backends = [filters.OrderingFilter]
-    ordering_fields = ['Fecha_facturacion']
-
-    # def get_queryset(self):
-    #     cableoperador_id = self.request.query_params.get('cableoperador_id')
-    #     if cableoperador_id:
-    #         return Facturacion.objects.filter(
-    #             cableoperador=cableoperador_id
-    #         )
-            # Filtra a través de la relación: Facturacion -> contratos -> cableoperador
-    #         return Facturacion.objects.filter(contratos__cableoperador__id=cableoperador_id)
-    #     return Facturacion.objects.none()
-
 # --- REGISTROS DE PAGO ---
 class RegistroPagoListCreateView(generics.ListCreateAPIView):
     queryset = registro_pago.objects.all()
@@ -125,15 +109,3 @@ class RegistroPagoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = registro_pago.objects.all()
     serializer_class = RegistroPagoSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
-
-# class RegistroPagoByFacturaView(generics.ListAPIView):
-#     """Obtener pagos filtrados por factura"""
-#     serializer_class = RegistroPagoSerializer
-#     filter_backends = [filters.OrderingFilter]
-#     ordering_fields = ['fecha_pago']
-
-#     def get_queryset(self):
-#         factura_id = self.request.query_params.get('factura_id')
-#         if factura_id:
-#             return registro_pago.objects.filter(facturacion__id=factura_id)
-#         return registro_pago.objects.none()

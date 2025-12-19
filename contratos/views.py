@@ -3,6 +3,7 @@ from .serializers import *
 from rest_framework import generics, filters
 from rest_framework.response import Response
 from API.permissions import IsGroupMemberForWriteAndDelete
+# Importaciones para filtros
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
 # Importaciones para Caching
@@ -13,7 +14,6 @@ from cableoperadores.views import CustomLimitOffsetPagination
 CACHE_TTL = 60 * 15
 # Claves de caché
 CONTRATOS_LIST_CACHE_KEY = 'contratos_list_cache'
-
 
 # Función auxiliar para invalidar la caché
 def invalidate_list_cache(key_prefix):
@@ -135,7 +135,3 @@ class ContratoDetailViewSet(generics.RetrieveUpdateDestroyAPIView):
     def perform_destroy(self, instance):
         instance.delete()
         invalidate_list_cache(CONTRATOS_LIST_CACHE_KEY)
-
-class NapView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Nap.objects.all()
-    serializer_class = NapSerializer
