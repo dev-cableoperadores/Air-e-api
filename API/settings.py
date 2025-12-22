@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -64,15 +65,14 @@ MIDDLEWARE = [
 ]
 # 🛑 CONFIGURACIÓN DE CORS
 CORS_ALLOWED_ORIGINS = [
-    "http://127.0.0.1:3000",  # El servidor live-server o VS Code
-    "http://localhost:3000",  # Si usas localhost en lugar de 127.0.0.1
+    os.getenv('HOST_FRONTEND', 'HOST_FRONTEND_A'),  # Si usas localhost en lugar de 127.0.0.1
 #     # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
 ]
 # 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
 CSRF_TRUSTED_ORIGINS = [
-    'http://127.0.0.1:5500', # Permite que este origen haga POST/PUT/DELETE
-    'http://localhost:5500',
-    'http://localhost:3000',
+# Permite que este origen haga POST/PUT/DELETE
+    os.getenv('HOST_FRONTEND', 'HOST_FRONTEND_A'),  # Carga desde .env
+#     # Añade cualquier otro frontend que uses
     # Si tienes un subdominio o usas HTTPS, añádelo aquí
     # 'https://*.example.com',
 ]
@@ -99,7 +99,6 @@ WSGI_APPLICATION = 'API.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-import os
 
 from dotenv import load_dotenv
 load_dotenv()
