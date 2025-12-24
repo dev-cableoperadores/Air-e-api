@@ -7,7 +7,7 @@ class Facturacion(models.Model):
     Mes_uso = models.DateField(verbose_name='Mes de Uso')
     Fecha_facturacion = models.DateField(verbose_name='Fecha de Facturación')
     Num_factura = models.CharField(max_length=50, verbose_name='Número de Factura')
-    Valor_facturado_iva = models.FloatField(max_length= 50, verbose_name='Valor IVA')
+    Valor_facturado_iva = models.DecimalField(max_digits=50,decimal_places=2, verbose_name='Valor IVA')
     Valor_iva_millones = models.FloatField(verbose_name='Valor en millones')
     Fecha_vencimiento = models.DateField(verbose_name='Fecha de Vencimiento')
     Periodo_vencimiento = models.DateField(verbose_name='Periodo de Vencimiento')
@@ -26,7 +26,7 @@ class Facturacion(models.Model):
     )
     Factura_aceptada = models.BooleanField(default=True, verbose_name='Factura Aceptada')
     Factura_CRC = models.BooleanField(default=False, verbose_name='Factura CRC')
-    
+    acuerdo_pago = models.BooleanField(default=False, verbose_name='Acuerdo de Pago')
     def __str__(self):
         return f"Factura {self.Num_factura} - {self.cableoperador.nombre} - {self.pk}"
     class Meta:
@@ -62,3 +62,17 @@ class registro_pago(models.Model):
 
 #     class Meta:
 #         db_table = 'Registro_acuerdo_pago'
+
+class Acuerdo_pago(models.Model):
+    facturacion = models.ForeignKey(Facturacion, related_name='acuerdos', on_delete=models.CASCADE)
+    fecha_acuerdo = models.DateField(verbose_name='Fecha de Acuerdo')
+    monto_acuerdo = models.DecimalField(max_digits=20, decimal_places=2, verbose_name='Monto del Acuerdo')
+    fecha_pago_acuerdo = models.DateField(verbose_name='Fecha de Pago del Acuerdo', null=True, blank=True)
+    numero_cuotas = models.IntegerField(verbose_name='Número de Cuotas', default=1)
+    observaciones = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"Acuerdo de pago para {self.facturacion.Num_factura} - {self.fecha_acuerdo}"
+
+    class Meta:
+        db_table = 'Acuerdo_pago'

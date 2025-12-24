@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -63,15 +65,19 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 ]
+FRONTEND_1 = os.getenv('HOST_FRONTEND')
+FRONTEND_2 = os.getenv('HOST_FRONTEND_A')
 # 🛑 CONFIGURACIÓN DE CORS
 CORS_ALLOWED_ORIGINS = [
-    os.getenv('HOST_FRONTEND', 'HOST_FRONTEND_A'),  # Si usas localhost en lugar de 127.0.0.1
-#     # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
+    FRONTEND_1,  # Si usas localhost en lugar de 127.0.0.1
+    FRONTEND_2,
+    # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
 ]
 # 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
 CSRF_TRUSTED_ORIGINS = [
 # Permite que este origen haga POST/PUT/DELETE
-    os.getenv('HOST_FRONTEND', 'HOST_FRONTEND_A'),  # Carga desde .env
+    FRONTEND_1,  # Carga desde .env
+    FRONTEND_2,
 #     # Añade cualquier otro frontend que uses
     # Si tienes un subdominio o usas HTTPS, añádelo aquí
     # 'https://*.example.com',
@@ -100,8 +106,6 @@ WSGI_APPLICATION = 'API.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-from dotenv import load_dotenv
-load_dotenv()
 
 DATABASES = {
  'default': {
