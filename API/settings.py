@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'authentication',
     'inspectores',
     'corsheaders',
+    'postes',
 ]
 
 MIDDLEWARE = [

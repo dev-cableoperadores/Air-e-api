@@ -31,6 +31,7 @@ urlpatterns = [
     path('api/facturas/', include('facturacion.urls')),
     path('api/proyectos/', include('proyectos.urls')),
     path('api/inspectores/', include('inspectores.urls')),
+    path('api/postes/', include('postes.urls')),
     # JWT URLs
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

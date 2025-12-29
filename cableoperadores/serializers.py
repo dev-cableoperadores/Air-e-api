@@ -30,3 +30,10 @@ class NotificacionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notificacion
         fields = ['id', 'tipo_notificacion', 'fecha', 'cableoperador', 'cableoperador_id']
+        
+        
+# Serializers de cableoperador con los campos basicos
+class CableoperadoresBasicSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cableoperadores
+        fields = ['id', 'nombre','nombre_largo', 'NIT', 'telefono', 'correo', 'estado']

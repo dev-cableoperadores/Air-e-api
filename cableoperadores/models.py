@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+from API.constants import *
 # Create your models here.
 Rliquidacion = [
     ('Calendarios', 'Calendarios'),
@@ -17,6 +17,9 @@ ESTADOS_CONTRATO = [
     ('En_Gestion' , 'En Gestion'),
     ('Sin_usos' , 'Sin Usos'),
 ]
+
+
+
 class Cableoperadores(models.Model):
     nombre = models.CharField(max_length=100, unique=True, verbose_name='Nombre (Obligatorio)')
     nombre_largo = models.CharField(max_length=255, null=True, blank=True, verbose_name='Nombre Largo')
@@ -24,9 +27,9 @@ class Cableoperadores(models.Model):
     Digito_verificacion = models.IntegerField(null=True, blank=True, verbose_name='Digito de verificación')
     RegistroTic = models.BigIntegerField(null=True, blank=True, verbose_name='Registro TIC')
     CodigoInterno = models.BigIntegerField(null=True, blank=True, verbose_name='Codigo Interno')
-    pais = models.CharField(max_length=100, null=True, blank=True)
-    ciudad = models.CharField(max_length=100, null=True, blank=True)
-    departamento = models.CharField(max_length=100, null=True, blank=True)
+    pais = models.CharField(max_length=100, null=True, blank=True, default='Colombia', choices=PAISES)
+    departamento = models.CharField(max_length=100, null=True, blank=True, choices=DEPARTAMENTOS_COLOMBIA)
+    ciudad = models.CharField(max_length=100, null=True, blank=True, choices=MUNICIPIOS_COLOMBIA)
     direccion = models.CharField(max_length=255, null=True, blank=True, verbose_name='Dirección')
     Representante = models.CharField(max_length=100, null=True, blank=True)
     telefono = models.BigIntegerField(verbose_name='Teléfono (Obligatorio)')
