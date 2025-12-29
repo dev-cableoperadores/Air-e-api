@@ -50,27 +50,40 @@ MUNICIPIOS_COLOMBIA = {
     'Arauca': [('Arauca', 'Arauca'), ('Arauquita', 'Arauquita'), ('Saravena', 'Saravena'), ('Tame', 'Tame')],
     'Atlántico': [
         ('Barranquilla', 'Barranquilla'), ('Soledad', 'Soledad'), ('Malambo', 'Malambo'),
-        ('Puerto Colombia', 'Puerto Colombia'), ('Sabanalarga', 'Sabanalarga')
+        ('Puerto Colombia', 'Puerto Colombia'), ('Sabanalarga', 'Sabanalarga'),
+        ('Baranoa', 'Baranoa'), ('Santo Tomás', 'Santo Tomás'), ('Juan de Acosta', 'Juan de Acosta'),
+        ('Sabanagrande', 'Sabanagrande'), ('Manatí', 'Manatí'), ('Ponedera', 'Ponedera')
     ],
-    'Bogotá D.C.': [('Bogotá', 'Bogotá')],
     'Bolívar': [('Cartagena', 'Cartagena'), ('Magangué', 'Magangué'), ('Turbaco', 'Turbaco')],
     'Boyacá': [('Tunja', 'Tunja'), ('Duitama', 'Duitama'), ('Sogamoso', 'Sogamoso'), ('Chiquinquirá', 'Chiquinquirá')],
     'Caldas': [('Manizales', 'Manizales'), ('Villamaría', 'Villamaría'), ('La Dorada', 'La Dorada')],
     'Caquetá': [('Florencia', 'Florencia'), ('San Vicente del Caguán', 'San Vicente del Caguán')],
     'Casanare': [('Yopal', 'Yopal'), ('Aguazul', 'Aguazul'), ('Villanueva', 'Villanueva')],
     'Cauca': [('Popayán', 'Popayán'), ('Santander de Quilichao', 'Santander de Quilichao'), ('Puerto Tejada', 'Puerto Tejada')],
-    'Cesar': [('Valledupar', 'Valledupar'), ('Aguachica', 'Aguachica'), ('Codazzi', 'Codazzi')],
+    'Cesar': [
+        ('Valledupar', 'Valledupar'), ('Aguachica', 'Aguachica'), 
+        ('Codazzi', 'Codazzi'), ('Astrea', 'Astrea'), ('El Copey', 'El Copey')
+    ],
     'Chocó': [('Quibdó', 'Quibdó'), ('Istmina', 'Istmina')],
-    'Córdoba': [('Montería', 'Montería'), ('Cereté', 'Cereté'), ('Sahagún', 'Sahagún'), ('Lorica', 'Lorica')],
+    'Córdoba': [('Montería', 'Montería'), ('Cereté', 'Cereté'), ('Sahagún', 'Sahagún'), ('Lorica', 'Lorica'), ('Montelíbano', 'Montelíbano')],
     'Cundinamarca': [
         ('Chía', 'Chía'), ('Zipaquirá', 'Zipaquirá'), ('Fusagasugá', 'Fusagasugá'),
-        ('Facatativá', 'Facatativá'), ('Soacha', 'Soacha'), ('Girardot', 'Girardot'), ('Mosquera', 'Mosquera')
+        ('Facatativá', 'Facatativá'), ('Soacha', 'Soacha'), ('Girardot', 'Girardot'), 
+        ('Mosquera', 'Mosquera'), ('Bogotá', 'Bogotá'), ('Funza', 'Funza'), ('Bojacá', 'Bojacá')
     ],
     'Guainía': [('Inírida', 'Inírida')],
     'Guaviare': [('San José del Guaviare', 'San José del Guaviare')],
     'Huila': [('Neiva', 'Neiva'), ('Pitalito', 'Pitalito'), ('Garzón', 'Garzón')],
-    'La Guajira': [('Riohacha', 'Riohacha'), ('Maicao', 'Maicao'), ('Uribia', 'Uribia'), ('San Juan del Cesar', 'San Juan del Cesar')],
-    'Magdalena': [('Santa Marta', 'Santa Marta'), ('Ciénaga', 'Ciénaga'), ('Fundación', 'Fundación')],
+    'La Guajira': [
+        ('Riohacha', 'Riohacha'), ('Maicao', 'Maicao'), ('Uribia', 'Uribia'), 
+        ('San Juan del Cesar', 'San Juan del Cesar'), ('Dibulla', 'Dibulla'), 
+        ('Albania', 'Albania'), ('Fonseca', 'Fonseca'), ('Hatonuevo', 'Hatonuevo'), 
+        ('Barrancas', 'Barrancas'), ('Manaure', 'Manaure')
+    ],
+    'Magdalena': [
+        ('Santa Marta', 'Santa Marta'), ('Ciénaga', 'Ciénaga'), ('Fundación', 'Fundación'),
+        ('Puebloviejo', 'Puebloviejo'), ('Zona Bananera', 'Zona Bananera'), ('Aracataca', 'Aracataca')
+    ],
     'Meta': [('Villavicencio', 'Villavicencio'), ('Acacías', 'Acacías'), ('Granada', 'Granada')],
     'Nariño': [('Pasto', 'Pasto'), ('Tumaco', 'Tumaco'), ('Ipiales', 'Ipiales')],
     'Norte de Santander': [('Cúcuta', 'Cúcuta'), ('Ocaña', 'Ocaña'), ('Pamplona', 'Pamplona'), ('Villa del Rosario', 'Villa del Rosario')],
