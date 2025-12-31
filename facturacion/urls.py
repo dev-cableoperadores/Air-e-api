@@ -8,4 +8,6 @@ urlpatterns = [
     # Registros de Pago
     path('pagos/', views.RegistroPagoListCreateView.as_view(), name='pago-list-create'),
     path('pagos/<int:pk>/', views.RegistroPagoDetailView.as_view(), name='pago-detail'),
+    path('acuerdos/', views.AcuerdoPagoListCreateView.as_view(), name='acuerdo-list-create'),
+    path('acuerdos/<int:pk>/', views.AcuerdoPagoDetailView.as_view(), name='acuerdo-detail'),
 ]

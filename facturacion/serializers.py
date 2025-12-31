@@ -58,3 +58,27 @@ class FacturaSerializer(serializers.ModelSerializer):
             return 'Pagada'
         else:
             return obj.estado  # Retorna el estado original si no coincide con ninguna condición
+        
+class AcuerdoPagoSerializers(serializers.ModelSerializer):
+    class Meta:
+        model = Acuerdo_pago
+        fields = '__all__'
+        
+    # se marca como true el campo de acuerdo_pago en la factura asociada
+    def create(self, validated_data):
+        acuerdo = super().create(validated_data)
+        factura = acuerdo.facturacion
+        factura.acuerdo_pago = True
+
+        factura.save()
+        return acuerdo
+    def update(self, instance, validated_data):
+        acuerdo = super().update(instance, validated_data)
+        factura = acuerdo.facturacion
+        factura.acuerdo_pago = True
+
+        factura.save()
+        return acuerdo
+
+
+            

@@ -109,3 +109,24 @@ class RegistroPagoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = registro_pago.objects.all()
     serializer_class = RegistroPagoSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
+    
+class AcuerdoPagoListCreateView(generics.ListCreateAPIView):
+    queryset = Acuerdo_pago.objects.all()
+    serializer_class = AcuerdoPagoSerializers
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['facturacion__Num_factura']
+    ordering_fields = ['fecha_acuerdo']
+    permission_classes = [IsGroupMemberForWriteAndDelete]
+
+class AcuerdoPagoDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Acuerdo_pago.objects.all()
+    serializer_class = AcuerdoPagoSerializers
+    permission_classes = [IsGroupMemberForWriteAndDelete]
+    
+    def perform_destroy(self, instance):
+        factura = Facturacion.objects.get(pk=instance.facturacion.pk)
+        factura.acuerdo_pago = False
+        print(factura.acuerdo_pago)
+        factura.save()
+        instance.delete()
+        invalidate_list_cache(FACTURAS_LIST_CACHE_KEY)

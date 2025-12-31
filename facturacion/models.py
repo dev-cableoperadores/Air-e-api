@@ -17,6 +17,7 @@ class Facturacion(models.Model):
         ('PagadaParcial', 'Pago Parcial'),
         ('Pagada', 'Pagada'),
         ('Anulada', 'Anulada'),
+        ('Acuerdo de pago', 'Acuerdo de pago'),
     ]
     estado = models.CharField(
         max_length=20,
