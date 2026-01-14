@@ -29,8 +29,8 @@ SECRET_KEY = 'django-insecure-w_os@!-e9hvlw7j0$9ddpt&b%42)-xq_r6yul(0nfu@7p@gg4m
 DEBUG = True
 
 # Ejemplo de configuración
-#ALLOWED_HOSTS = ['192.168.1.XX', 'localhost', '127.0.0.1']
 ALLOWED_HOSTS = []
+#ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -68,10 +68,12 @@ MIDDLEWARE = [
 ]
 FRONTEND_1 = os.getenv('HOST_FRONTEND')
 FRONTEND_2 = os.getenv('HOST_FRONTEND_A')
+FRONTEND_3 = os.getenv('HOST_TUNEL')
 # 🛑 CONFIGURACIÓN DE CORS
 CORS_ALLOWED_ORIGINS = [
     FRONTEND_1,  # Si usas localhost en lugar de 127.0.0.1
     FRONTEND_2,
+    FRONTEND_3,
     # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
 ]
 # 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
@@ -79,6 +81,7 @@ CSRF_TRUSTED_ORIGINS = [
 # Permite que este origen haga POST/PUT/DELETE
     FRONTEND_1,  # Carga desde .env
     FRONTEND_2,
+    FRONTEND_3,
 #     # Añade cualquier otro frontend que uses
     # Si tienes un subdominio o usas HTTPS, añádelo aquí
     # 'https://*.example.com',
