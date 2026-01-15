@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,11 +28,12 @@ SECRET_KEY = 'django-insecure-w_os@!-e9hvlw7j0$9ddpt&b%42)-xq_r6yul(0nfu@7p@gg4m
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+# Ejemplo de configuración
+#ALLOWED_HOSTS = ['192.168.1.XX', 'localhost', '127.0.0.1']
 ALLOWED_HOSTS = []
 
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -39,10 +43,15 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt',
+    'django_filters',
     'cableoperadores',
-    'authentication',
     'contratos',
+    'facturacion',
+    'proyectos',
+    'authentication',
+    'inspectores',
     'corsheaders',
+    'postes',
 ]
 
 MIDDLEWARE = [
@@ -57,20 +66,20 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 ]
+FRONTEND_1 = os.getenv('HOST_FRONTEND')
+FRONTEND_2 = os.getenv('HOST_FRONTEND_A')
 # 🛑 CONFIGURACIÓN DE CORS
-# CORS_ALLOWED_ORIGINS = [
-#     "http://127.0.0.1:5500",  # El servidor live-server o VS Code
-#     "http://localhost:5500",  # Si usas localhost en lugar de 127.0.0.1
-#     # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
-# ]
-
-# Si quieres permitir que cualquier origen acceda (solo recomendado para desarrollo/pruebas)
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = [
+    FRONTEND_1,  # Si usas localhost en lugar de 127.0.0.1
+    FRONTEND_2,
+    # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
+]
 # 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
 CSRF_TRUSTED_ORIGINS = [
-    'http://127.0.0.1:5500', # Permite que este origen haga POST/PUT/DELETE
-    'http://localhost:5500',
-    'https://adrian04g.github.io/Air-e-app/'
+# Permite que este origen haga POST/PUT/DELETE
+    FRONTEND_1,  # Carga desde .env
+    FRONTEND_2,
+#     # Añade cualquier otro frontend que uses
     # Si tienes un subdominio o usas HTTPS, añádelo aquí
     # 'https://*.example.com',
 ]
@@ -83,6 +92,7 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -97,43 +107,73 @@ WSGI_APPLICATION = 'API.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': 'mydatabase',
-#         'USER': 'root',
-#         'PASSWORD': 'apr.1234',
-#         'HOST': 'localhost',
-#         'PORT': '3306',
-#         'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
-#     }
-# }
-import os
 
-from dotenv import load_dotenv
-load_dotenv()
+DATABASES = {
+ 'default': {
+     'ENGINE': 'django.db.backends.mysql',
+     'NAME': os.getenv('DB_NAME'),
+     'USER': os.getenv('DB_USER'),
+     'PASSWORD': os.getenv('DB_PASSWORD'),
+     'HOST': os.getenv('DB_HOST'),
+     'PORT': os.getenv('DB_PORT'),
+     'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
+ }
+}
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 
-# DB_PASSWORD: str = os.environ.get("DB_PASSWORD")
-# DB_HOST: str = os.environ.get("DB_HOST")
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),       # Carga el nombre de la DB
-        'USER': os.getenv('DB_USER'),       # Carga el usuario
-        'PASSWORD': os.getenv('DB_PASSWORD'), # Carga la contraseña
-        'HOST': os.getenv('DB_HOST'),       # Carga el host
-        'PORT': os.getenv('DB_PORT'),       # Carga el puerto
-    }
-}
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': os.getenv('DB_NAME'),       # Carga el nombre de la DB
+#         'USER': os.getenv('DB_USER'),       # Carga el usuario
+#         'PASSWORD': os.getenv('DB_PASSWORD'), # Carga la contraseña
+#         'HOST': os.getenv('DB_HOST'),       # Carga el host
+#         'PORT': os.getenv('DB_PORT'),       # Carga el puerto
+#         'OPTIONS': {
+#             # Supabase generalmente requiere SSL
+#             'sslmode': 'require', 
+#         },
+#     }
+# }
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.sqlite3',
 #         'NAME': BASE_DIR / 'db.sqlite3',
 #     }
 # }
+CACHES = {
+    'default': {
+        # SOLUCIÓN AL ERROR: Usamos FileBasedCache para estabilidad. 
+        # IMPORTANTE: Ya no usamos delete_pattern en views.py, usamos cache.clear().
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        
+        # 🚨 FIX W003: Usar una ruta absoluta basada en BASE_DIR
+        # Esto crea una carpeta 'cache_files' dentro de la raíz de tu proyecto.
+        'LOCATION': os.path.join(BASE_DIR, 'cache'),
+        
+        # Opciones 
+        'TIMEOUT': 900, # 15 minutos (900 segundos)
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000, 
+        }
+    }
+}
 
 
+# 🚨 Configuración opcional de Middleware de Caché 
+# (No necesario para el caching de vistas con @cache_page, pero bueno saberlo)
+
+# MIDDLEWARE = [
+#     'django.middleware.cache.UpdateCacheMiddleware',
+#     # ... otros middlewares
+#     'django.middleware.common.CommonMiddleware',
+#     # ... otros middlewares
+#     'django.middleware.cache.FetchFromCacheMiddleware',
+# ]
+
+# CACHE_MIDDLEWARE_SECONDS = 600 # 10 minutos para el middleware de sitio
+# CACHE_MIDDLEWARE_ALIAS = 'default'
+# CACHE_MIDDLEWARE_KEY_PREFIX = ''
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -201,10 +241,10 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '100/day',
-        'user': '1000/day',
+        'user': '2000/day',
     },
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 20,
+    'PAGE_SIZE': 49,
 }
 
 from datetime import timedelta

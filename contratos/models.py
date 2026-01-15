@@ -1,6 +1,7 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
 from django.core.exceptions import ValidationError
+
 # Create your models here.
 class Cable(models.Model):
     # La clave OneToOneField asegura que solo haya un registro de Cable por Contrato
@@ -68,13 +69,13 @@ class Nap(models.Model):
         primary_key=True,
         verbose_name="Contrato Asociado"
     )
-    tip8 = models.PositiveIntegerField(verbose_name="8 metros", default=0)
-    tip10 = models.PositiveIntegerField(verbose_name="10 metros", default=0)
-    tip12 = models.PositiveIntegerField(verbose_name="12 metros", default=0)
-    tip14 = models.PositiveIntegerField(verbose_name="14 metros", default=0)
-    tip15 = models.PositiveIntegerField(verbose_name="15 metros", default=0)
-    tip16 = models.PositiveIntegerField(verbose_name="16 metros", default=0)
-    tip20 = models.PositiveIntegerField(verbose_name="20 metros", default=0)
+    tipo8 = models.PositiveIntegerField(verbose_name="8 metros", default=0)
+    tipo10 = models.PositiveIntegerField(verbose_name="10 metros", default=0)
+    tipo12 = models.PositiveIntegerField(verbose_name="12 metros", default=0)
+    tipo14 = models.PositiveIntegerField(verbose_name="14 metros", default=0)
+    tipo15 = models.PositiveIntegerField(verbose_name="15 metros", default=0)
+    tipo16 = models.PositiveIntegerField(verbose_name="16 metros", default=0)
+    tipo20 = models.PositiveIntegerField(verbose_name="20 metros", default=0)
     class Meta:
         db_table = "Naps"
 
@@ -87,6 +88,7 @@ CLASIFICACION = [
 ESTADOS_CONTRATO = [
     ('Vigente' , 'Vigente'),
     ('Vencido' , 'Vencido'),
+    ('Pendiente' , 'Pendiente'),
 ]
 TIPO_FECHA_RADICACION_CONTRATO = [
     ('fija' , 'Fija'),
@@ -102,14 +104,12 @@ VIGENCIA_AMPARO_CHOICES = [
     ('Igual_a_Duracion_de_Contrato_mas_4_Meses' , 'Igual a Duración de Contrato + 4 Meses'),
     ('Igual_a_Duracion_de_Contrato_mas_2_Meses' , 'Igual a Duración de Contrato + 2 Meses'),
 ]
-MONTO_ASEGURADO_POLIZA_CUMPLIMIENTO_CHOICES = [
+MONTO_ASEGURADO_POLIZA_CHOICES = [
     ('15%_valor_contrato', '15% Valor del Contrato'),
     ('20%_valor_contrato', '20% Valor del Contrato'),
     ('30%_valor_contrato', '30% Valor del Contrato'),
     ('20%_valor_base_constitucion_poliza', '20% Valor base de Constitución de Póliza'),
     ('30%_valor_base_constitucion_poliza', '30% Valor base de Constitución de Póliza'),
-]
-MONTO_ASEGURADO_POLIZA_RCE_CHOICES = [
     ('no_inferior_100_SMLMV', 'No inferior a 100 SMLMV'),
     ('no_inferior_200_SMLMV', 'No inferior a 200 SMLMV'),
     ('no_inferior_300_SMLMV', 'No inferior a 300 SMLMV'),
@@ -118,15 +118,15 @@ class Contratos(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.PROTECT)
     estado_contrato = models.CharField(max_length=100, choices=ESTADOS_CONTRATO, verbose_name="Estado de Contrato")
     duracion_anos = models.IntegerField(verbose_name="Duración en años", default=0)
-    inicio_vigencia = models.DateField()
-    fin_vigencia = models.DateField()
+    inicio_vigencia = models.DateField(blank=True, null=True)
+    fin_vigencia = models.DateField(blank=True, null=True)
     valor_contrato = models.DecimalField(max_digits=20, decimal_places=2, verbose_name="Valor del Contrato", default=0)
     # Campos para la Póliza de Cumplimiento
     numero_poliza_cumplimiento = models.CharField(max_length=100, blank=True, null=True, verbose_name="Número de Póliza")
     vigencia_amparo_poliza_cumplimiento = models.CharField(max_length=100, blank=True, null=True, choices=VIGENCIA_AMPARO_CHOICES, verbose_name="Vigencia de Amparo")
     inicio_vigencia_poliza_cumplimiento = models.DateField(blank=True, null=True, verbose_name="Inicio de Vigencia")
     fin_vigencia_poliza_cumplimiento = models.DateField(blank=True, null=True, verbose_name="Fin de Vigencia")
-    monto_asegurado_poliza_cumplimiento = models.CharField(max_length=100, blank=True, null=True, choices=MONTO_ASEGURADO_POLIZA_CUMPLIMIENTO_CHOICES, verbose_name="Monto Asegurado")
+    monto_asegurado_poliza_cumplimiento = models.CharField(max_length=100, blank=True, null=True, choices=MONTO_ASEGURADO_POLIZA_CHOICES, verbose_name="Monto Asegurado")
     valor_monto_asegurado_poliza_cumplimiento = models.DecimalField(max_digits=20, decimal_places=2, blank=True, null=True, verbose_name="Valor del Monto Asegurado")
     valor_asegurado_poliza_cumplimiento = models.CharField(max_length=100, blank=True, null=True, verbose_name="Valor Asegurado")
     inicio_amparo_poliza_cumplimiento = models.DateField(blank=True, null=True, verbose_name="Inicio de Amparo")
@@ -137,7 +137,7 @@ class Contratos(models.Model):
     vigencia_amparo_poliza_rce = models.CharField(max_length=100, blank=True, null=True, choices=VIGENCIA_AMPARO_CHOICES, verbose_name="Vigencia de Amparo")
     inicio_vigencia_poliza_rce = models.DateField(blank=True, null=True, verbose_name="Inicio de Vigencia")
     fin_vigencia_poliza_rce = models.DateField(blank=True, null=True, verbose_name="Fin de Vigencia")
-    monto_asegurado_poliza_rce = models.CharField(max_length=100, blank=True, null=True, choices=MONTO_ASEGURADO_POLIZA_RCE_CHOICES, verbose_name="Monto Asegurado")
+    monto_asegurado_poliza_rce = models.CharField(max_length=100, blank=True, null=True, choices=MONTO_ASEGURADO_POLIZA_CHOICES, verbose_name="Monto Asegurado")
     valor_monto_asegurado_poliza_rce = models.DecimalField(max_digits=20, decimal_places=2, blank=True, null=True, verbose_name="Valor del Monto Asegurado")
     valor_asegurado_poliza_rce = models.CharField(max_length=100, blank=True, null=True, verbose_name="Valor Asegurado")
     inicio_amparo_poliza_rce = models.DateField(blank=True, null=True, verbose_name="Inicio de Amparo")
@@ -145,8 +145,8 @@ class Contratos(models.Model):
     expedicion_poliza_rce = models.DateField(blank=True, null=True, verbose_name="Expedición de Póliza")
     tomador = models.CharField(max_length=100, blank=True, null=True, verbose_name="Tomador")
     aseguradora = models.CharField(max_length=100, blank=True, null=True, verbose_name="Aseguradora")
-    fecha_radicacion = models.IntegerField(verbose_name="Fecha de Radicación")
-    tipo_fecha_radicacion = models.CharField(max_length=100, choices=TIPO_FECHA_RADICACION_CONTRATO, verbose_name="Tipo de Fecha de Radicación")
+    fecha_radicacion = models.CharField(max_length=100, verbose_name="Fecha de Radicación", blank=True, null=True)
+    tipo_fecha_radicacion = models.CharField(max_length=100, choices=TIPO_FECHA_RADICACION_CONTRATO, verbose_name="Tipo de Fecha de Radicación", blank=True, null=True)
     fecha_preliquidacion = models.DateField(blank=True, null=True, verbose_name="Fecha de Preliquidación")
     def clean(self):
         """
