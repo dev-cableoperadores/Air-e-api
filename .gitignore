@@ -10,7 +10,7 @@ __pycache__/
 .Python
 db.sqlite3
 db.sqlite3-journal
-
+Scripts/
 # Cache files
 *.cache
 .cache/

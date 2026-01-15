@@ -5,6 +5,7 @@ from cableoperadores.serializers import *
 from cableoperadores.models import Cableoperadores
 from datetime import datetime
 
+from cableoperadores.serializers import CableoperadoresSerializer
 class CajaEmpalmeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Caja_empalme
@@ -39,17 +40,6 @@ class ContratoSerializer(serializers.ModelSerializer):
     reserva = ReservaSerializer(required=False)
     caja_empalme = CajaEmpalmeSerializer(required=False)
     cable = CableSerializer(required=False)
-    # Representación completa en la respuesta
-    cableoperador = CableoperadoresSerializer(read_only=True)
-    # Permitir enviar solo el ID del cable-operador al crear/actualizar
-    cableoperador_id = serializers.PrimaryKeyRelatedField(
-        source='cableoperador',
-        queryset=Cableoperadores.objects.all(),
-        write_only=True,
-        required=False,
-        allow_null=True,
-    )
-    estado_actual = serializers.SerializerMethodField()
     class Meta:
         model = Contratos
         fields = '__all__'
