@@ -40,6 +40,16 @@ class ContratoSerializer(serializers.ModelSerializer):
     reserva = ReservaSerializer(required=False)
     caja_empalme = CajaEmpalmeSerializer(required=False)
     cable = CableSerializer(required=False)
+    cableoperador = CableoperadoresSimpleSerializer(read_only=True)
+    # Permitir enviar solo el ID del cable-operador al crear/actualizar
+    cableoperador_id = serializers.PrimaryKeyRelatedField(
+        source='cableoperador',
+        queryset=Cableoperadores.objects.all(),
+        write_only=True,
+        required=False,
+        allow_null=True,
+    )
+    estado_actual = serializers.SerializerMethodField()
     class Meta:
         model = Contratos
         fields = '__all__'

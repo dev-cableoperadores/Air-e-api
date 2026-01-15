@@ -99,15 +99,15 @@ class CableoperadoresDetail(generics.RetrieveUpdateDestroyAPIView):
         # ¡CORRECTO! Esta llamada es la que borra la caché.
         invalidate_list_cache(CABLEOPERADORES_LIST_CACHE_KEY)
 
-# class NotificacionList(generics.ListCreateAPIView):
-#     queryset = Notificacion.objects.all()
-#     serializer_class = NotificacionSerializer
-#     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-#     search_fields = ['cableoperador__nombre']
+class NotificacionList(generics.ListCreateAPIView):
+    queryset = Notificacion.objects.all()
+    serializer_class = NotificacionSerializer
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    search_fields = ['cableoperador__nombre']
 
-# class NotificacionListByCableoperador(generics.ListCreateAPIView):
-#     serializer_class = NotificacionSerializer
-#     pagination_class = CustomLimitOffsetPagination
+class NotificacionListByCableoperador(generics.ListCreateAPIView):
+    serializer_class = NotificacionSerializer
+    pagination_class = CustomLimitOffsetPagination
 
     def get_queryset(self):
         cableoperador_pk = self.kwargs['cableoperador_pk']

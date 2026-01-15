@@ -18,8 +18,19 @@ class CableoperadoresSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cableoperadores
         fields = '__all__'
+class CableoperadoresSimpleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cableoperadores
+        fields = ['id', 'nombre', 'nombre_largo']
 
 class GroupSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
         fields = ['id', 'name']
+        
+class NotificacionSerializer(serializers.ModelSerializer):
+    cableoperador = CableoperadoresSerializer(read_only=True)
+    cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
+    class Meta:
+        model = Notificacion
+        fields = ['id', 'tipo_notificacion', 'fecha', 'cableoperador', 'cableoperador_id']
