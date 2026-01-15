@@ -10,13 +10,24 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
 import os
+from pathlib import Path
 from dotenv import load_dotenv
-load_dotenv()
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# 1. Definir la base del proyecto
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# 2. Cargar el .env indicando la ruta exacta basada en BASE_DIR
+env_path = BASE_DIR / '.env'
+load_dotenv(dotenv_path=env_path)
+
+# 3. Verificación (Prints de diagnóstico)
+print(f"--- DIAGNÓSTICO DE CONEXIÓN ---")
+print(f"Ruta BASE_DIR: {BASE_DIR}")
+print(f"Buscando archivo .env en: {env_path}")
+print(f"¿Existe el archivo .env?: {env_path.exists()}")
+print(f"DB_HOST detectado: {os.getenv('DB_HOST')}")
+print(f"-------------------------------")
 
 
 # Quick-start development settings - unsuitable for production
@@ -29,7 +40,7 @@ SECRET_KEY = 'django-insecure-w_os@!-e9hvlw7j0$9ddpt&b%42)-xq_r6yul(0nfu@7p@gg4m
 DEBUG = True
 
 # Ejemplo de configuración
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 #ALLOWED_HOSTS = []
 
 
@@ -111,33 +122,34 @@ WSGI_APPLICATION = 'API.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 
-DATABASES = {
- 'default': {
-     'ENGINE': 'django.db.backends.mysql',
-     'NAME': os.getenv('DB_NAME'),
-     'USER': os.getenv('DB_USER'),
-     'PASSWORD': os.getenv('DB_PASSWORD'),
-     'HOST': os.getenv('DB_HOST'),
-     'PORT': os.getenv('DB_PORT'),
-     'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
- }
-}
+# DATABASES = {
+#  'default': {
+#      'ENGINE': 'django.db.backends.mysql',
+#      'NAME': os.getenv('DB_NAME'),
+#      'USER': os.getenv('DB_USER'),
+#      'PASSWORD': os.getenv('DB_PASSWORD'),
+#      'HOST': os.getenv('DB_HOST'),
+#      'PORT': os.getenv('DB_PORT'),
+#      'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
+#  }
+# }
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': os.getenv('DB_NAME'),       # Carga el nombre de la DB
-#         'USER': os.getenv('DB_USER'),       # Carga el usuario
-#         'PASSWORD': os.getenv('DB_PASSWORD'), # Carga la contraseña
-#         'HOST': os.getenv('DB_HOST'),       # Carga el host
-#         'PORT': os.getenv('DB_PORT'),       # Carga el puerto
-#         'OPTIONS': {
-#             # Supabase generalmente requiere SSL
-#             'sslmode': 'require', 
-#         },
-#     }
-# }
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME_POSTGRES'),       # Carga el nombre de la DB
+        'USER': os.getenv('DB_USER_POSTGRES'),       # Carga el usuario
+        'PASSWORD': os.getenv('DB_PASSWORD_POSTGRES'), # Carga la contraseña
+        'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
+        'PORT': os.getenv('DB_PORT_POSTGRES'),       # Carga el puerto
+        'OPTIONS': {
+            # Supabase generalmente requiere SSL
+            'sslmode': 'require', 
+        },
+    }
+}
+
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.sqlite3',
