@@ -183,6 +183,6 @@ def notificacion_stats(request):
     for cable in Cableoperadores.objects.all():
         count = notificaciones.filter(cableoperador=cable).count()
         if count > 0:
-            stats['por_cableoperador'][cable.name] = count
+            stats['por_cableoperador'][cable.nombre] = count
     
     return Response(stats)
