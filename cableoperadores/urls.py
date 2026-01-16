@@ -9,4 +9,7 @@ urlpatterns = [
         views.NotificacionListByCableoperador.as_view(), 
         name='notificacion-by-cableoperador-list'
     ),
+    path('notificaciones/', views.NotificacionListCreate.as_view(), name='notificacion-list-create'),
+    path('notificaciones/<int:pk>/', views.NotificacionDetail.as_view(), name='notificacion-detail'),
+    path('notificaciones/stats/', views.notificacion_stats, name='notificacion-stats'),
 ]

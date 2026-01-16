@@ -4,6 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import generics, filters, serializers
 from rest_framework.pagination import LimitOffsetPagination
+from rest_framework import status
+from rest_framework.decorators import api_view
 # permisos personalizados
 from API.permissions import IsGroupMemberForWriteAndDelete
 # importaciones de modelos y serializadores
@@ -99,20 +101,19 @@ class CableoperadoresDetail(generics.RetrieveUpdateDestroyAPIView):
         # ¡CORRECTO! Esta llamada es la que borra la caché.
         invalidate_list_cache(CABLEOPERADORES_LIST_CACHE_KEY)
 
-class NotificacionList(generics.ListCreateAPIView):
-    queryset = Notificacion.objects.all()
-    serializer_class = NotificacionSerializer
-    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-    search_fields = ['cableoperador__nombre']
+# class NotificacionList(generics.ListCreateAPIView):
+#     queryset = Notificacion.objects.all()
+#     serializer_class = NotificacionSerializer
+#     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+#     search_fields = ['cableoperador__nombre']
 
 class NotificacionListByCableoperador(generics.ListCreateAPIView):
     serializer_class = NotificacionSerializer
     pagination_class = CustomLimitOffsetPagination
-
     def get_queryset(self):
         cableoperador_pk = self.kwargs['cableoperador_pk']
         return Notificacion.objects.filter(cableoperador_id=cableoperador_pk).order_by('-fecha')
-    
+  
     def perform_create(self, serializer):
         # 1. Obtener el ID del cableoperador desde la URL (kwargs)
         cableoperador_id = self.kwargs.get('cableoperador_pk')
@@ -126,3 +127,62 @@ class NotificacionListByCableoperador(generics.ListCreateAPIView):
             )
         # 3. Guardar el objeto, forzando la clave foránea con la instancia de la URL.
         serializer.save(cableoperador=cableoperador_instance)
+
+class NotificacionListCreate(generics.ListCreateAPIView):
+    queryset = Notificacion.objects.all()
+    serializer_class = NotificacionSerializer
+    
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        
+        return Response({
+            'success': True,
+            'message': 'Notificación creada exitosamente',
+            'data': serializer.data
+        }, status=status.HTTP_201_CREATED, headers=headers)
+
+class NotificacionDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Notificacion.objects.all()
+    serializer_class = NotificacionSerializer
+    
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        
+        return Response({
+            'success': True,
+            'message': 'Notificación actualizada exitosamente',
+            'data': serializer.data
+        })
+
+@api_view(['GET'])
+def notificacion_stats(request):
+    """Endpoint para obtener estadísticas de notificaciones"""
+    notificaciones = Notificacion.objects.all()
+    
+    stats = {
+        'total_notificaciones': notificaciones.count(),
+        'total_archivos': sum(n.get_total_archivos() for n in notificaciones),
+        'por_tipo_notificacion': {},
+        'por_cableoperador': {}
+    }
+    
+    # Estadísticas por tipo de notificación
+    for tipo, _ in TIPO_NOTIFICACION:
+        count = notificaciones.filter(tipo_notificacion=tipo).count()
+        if count > 0:
+            stats['por_tipo_notificacion'][tipo] = count
+    
+    # Estadísticas por cableoperador
+    for cable in Cableoperadores.objects.all():
+        count = notificaciones.filter(cableoperador=cable).count()
+        if count > 0:
+            stats['por_cableoperador'][cable.name] = count
+    
+    return Response(stats)

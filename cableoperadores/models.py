@@ -57,6 +57,31 @@ class Notificacion(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE)
     tipo_notificacion = models.CharField(max_length=100, choices=TIPO_NOTIFICACION, default='cobro_multa')
     fecha = models.DateField()
+    # JSONField para almacenar múltiples archivos
+    # Estructura: [{"nombre": "...", "url": "...", "tipo": "...", "tamaño": ..., "id": "...", "fechaSubida": "..."}]
+    ruta = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-fecha', '-created_at']
+        verbose_name = 'Notificación'
+        verbose_name_plural = 'Notificaciones'
 
     def __str__(self):
         return f"Notificación de {self.cableoperador.nombre} - {self.fecha}"
+    
+    def get_total_archivos(self):
+        """Retorna el número total de archivos"""
+        return len(self.ruta) if isinstance(self.ruta, list) else 0
+    
+    def get_archivos_por_tipo(self):
+        """Retorna un diccionario con cantidad de archivos por tipo"""
+        if not isinstance(self.ruta, list):
+            return {}
+        
+        tipos = {}
+        for archivo in self.ruta:
+            tipo = archivo.get('tipo', 'unknown')
+            tipos[tipo] = tipos.get(tipo, 0) + 1
+        return tipos
