@@ -33,4 +33,4 @@ class NotificacionSerializer(serializers.ModelSerializer):
     cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
     class Meta:
         model = Notificacion
-        fields = ['id', 'tipo_notificacion', 'fecha', 'cableoperador', 'cableoperador_id','ruta']
+        fields = ['id', 'tipo_notificacion', 'fecha', 'cableoperador', 'cableoperador_id','ruta', 'observaciones']

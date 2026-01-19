@@ -62,6 +62,7 @@ class Notificacion(models.Model):
     ruta = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    observaciones = models.TextField(max_length=1000, null=True, blank=True)
 
     class Meta:
         ordering = ['-fecha', '-created_at']
