@@ -6,7 +6,7 @@ from cableoperadores.models import Cableoperadores
 class PostesSerializer(serializers.ModelSerializer):
     total_elementos = serializers.SerializerMethodField()
     # Representación completa en la respuesta
-    cableoperador = CableoperadoresSerializer(read_only=True)
+    cableoperador = CableoperadoresSimpleSerializer(read_only=True)
     # Permitir enviar solo el ID del cable-operador al crear/actualizar
     cableoperador_id = serializers.PrimaryKeyRelatedField(
         source='cableoperador',

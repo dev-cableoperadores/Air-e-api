@@ -15,7 +15,7 @@ class PostesDetailView(generics.RetrieveUpdateDestroyAPIView):
 # postes por cableoperador
 class PostesByCableoperadorView(generics.ListAPIView):
     serializer_class = PostesSerializer
-
+    pagination_class = None  # Desactivar paginación para esta vista
     def get_queryset(self):
         cableoperador_id = self.kwargs['cableoperador_id']
         return Postes.objects.filter(cableoperador__id=cableoperador_id).order_by('-cantidad_elemento')
