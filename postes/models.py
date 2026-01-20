@@ -52,7 +52,7 @@ class Postes(models.Model):
     fecha_brigada = models.DateField(null=True, blank=True)
     numero_poste = models.CharField(max_length=100)
     elementos_existentes = models.CharField(max_length=255, null=True, blank=True)
-    codigo_poste = models.BigIntegerField()
+    codigo_poste = models.BigIntegerField(null=True, blank=True)
     material_poste = models.CharField(max_length=100, null=True, blank=True, choices=MATERIALES_POSTE)
     tipo_poste = models.CharField(max_length=100, null=True, blank=True, choices=TIPO_POSTE)
     altura_poste = models.FloatField(null=True, blank=True)
