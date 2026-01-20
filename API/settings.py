@@ -22,12 +22,7 @@ env_path = BASE_DIR / '.env'
 load_dotenv(dotenv_path=env_path)
 
 # 3. Verificación (Prints de diagnóstico)
-print(f"--- DIAGNÓSTICO DE CONEXIÓN ---")
-print(f"Ruta BASE_DIR: {BASE_DIR}")
-print(f"Buscando archivo .env en: {env_path}")
-print(f"¿Existe el archivo .env?: {env_path.exists()}")
-print(f"DB_HOST detectado: {os.getenv('DB_HOST')}")
-print(f"-------------------------------")
+
 
 
 # Quick-start development settings - unsuitable for production
@@ -225,7 +220,14 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+# Esta es la carpeta física donde Django pondrá los archivos en Render
+# Se creará automáticamente en la raíz de tu proyecto durante el build
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+# Opcional: Si tienes una carpeta de estáticos en tu raíz local
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -277,4 +279,9 @@ SIMPLE_JWT = {
     'USER_AUTHENTICATION_RULE': 'rest_framework_simplejwt.authentication.default_user_authentication_rule',
     'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
     'TOKEN_TYPE_CLAIM': 'token_type',
+}
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
 }
