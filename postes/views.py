@@ -7,6 +7,7 @@ from rest_framework import generics
 class PostesListCreateView(generics.ListCreateAPIView):
     queryset = Postes.objects.all().order_by('-cantidad_elemento')
     serializer_class = PostesSerializer
+    pagination_class = None
     
 class PostesDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Postes.objects.all()
