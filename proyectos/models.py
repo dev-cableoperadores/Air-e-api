@@ -214,3 +214,62 @@ class Proyectos(models.Model):
     def __str__(self):
         return f"Proyecto {self.datos_ingreso.OT_AIRE}"
     
+from inspectores.models import *
+    
+class ProyectosInspeccion(models.Model):
+    nombre = models.CharField(max_length=100)
+    
+    class Meta:
+        db_table = "Proyectos_Inspeccion"
+    def __str__(self):
+        return self.nombre
+        
+# inventario para registrar los postes y elementos inspeccionados del proyecto
+class InventarioGeneral(models.Model):
+    proyecto = models.ForeignKey(Proyectos, on_delete=models.CASCADE)
+    fecha = models.DateField(auto_now_add=True)
+    brigada_responsable = models.ForeignKey(Inspectores, on_delete=models.SET_NULL)
+    numero_poste_en_plano = models.IntegerField()
+    coordenada = models.CharField(max_length=100)
+    elementos_existentes = models.CharField(max_length=255)
+    tipo_poste = models.CharField(max_length=100)
+    material = models.CharField(max_length=100)
+    altura = models.FloatField()
+    cantidad_prst = models.IntegerField()
+    observaciones = models.TextField(max_length=1000, null=True, blank=True)
+    # ruta de las fotos de los postes inspeccionados
+    rf1 = models.URLField(max_length=500, null=True, blank=True)
+    rf2 = models.URLField(max_length=500, null=True, blank=True)
+    rf3 = models.URLField(max_length=500, null=True, blank=True)
+
+    class Meta:
+        db_table = "Inventario_Proyectos"
+    
+    def __str__(self):
+        return f"{self.proyecto} - {self.fecha}"
+
+# prsts de los proyectos inspeccionados
+class PrstsInspeccionados(models.Model):
+    inventario = models.ForeignKey(InventarioGeneral, on_delete=models.CASCADE)
+    cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE)
+    cable = models.IntegerField(default=0)
+    caja_empalme = models.IntegerField(default=0)
+    reserva = models.IntegerField(default=0)
+    nap = models.IntegerField(default=0)
+    stp = models.IntegerField(default=0)
+    bajante = models.IntegerField(default=0)
+    amplificador = models.IntegerField(default=0)
+    fuentes = models.IntegerField(default=0)
+    receptor_optico = models.IntegerField(default=0)
+    antena = models.IntegerField(default=0)
+    gabinete = models.IntegerField(default=0)
+    otro = models.IntegerField(default=0)
+    # ruta de las fotos de los prsts inspeccionados
+    rf1 = models.URLField(max_length=500, null=True, blank=True)
+    rf2 = models.URLField(max_length=500, null=True, blank=True)
+    
+    class Meta:
+        db_table = "Prsts_Inspeccionados"
+    
+    def __str__(self):
+        return f"{self.inventario} - {self.cableoperador.nombre}"
