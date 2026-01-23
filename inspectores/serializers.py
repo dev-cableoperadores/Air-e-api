@@ -6,3 +6,35 @@ class InspectoresSerializer(serializers.ModelSerializer):
     class Meta:
         model = Inspectores
         fields = '__all__'
+        
+class GeoPointSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GeoPoint
+        fields = ['latitude', 'longitude', 'altitude', 'order']
+
+class GeoFeatureSerializer(serializers.ModelSerializer):
+    points = GeoPointSerializer(many=True, read_only=True)
+    
+    class Meta:
+        model = GeoFeature
+        fields = ['id', 'feature_type', 'name', 'description', 'points', 'created_at']
+
+class KMZImportSerializer(serializers.ModelSerializer):
+    features = GeoFeatureSerializer(many=True, read_only=True)
+    
+    class Meta:
+        model = KMZImport
+        fields = ['id', 'filename', 'uploaded_at', 'features_count', 'features']
+        
+    # se filtro por el name GeoFeature, si el name se puede convertir en entero se envia si no no se envia
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        filtered_features = []
+        for feature in representation['features']:
+            try:
+                int(feature['name'])
+                filtered_features.append(feature)
+            except ValueError:
+                continue
+        representation['features'] = filtered_features
+        return representation

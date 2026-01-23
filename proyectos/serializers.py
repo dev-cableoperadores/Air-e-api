@@ -388,21 +388,23 @@ class ProyectosSerializer(serializers.ModelSerializer):
 					'fecha_analisis_inspeccion': 'La fecha de análisis no puede ser anterior a la fecha de inspección.'
 				})
 		return data
-
+#-
+from inspectores.views import KMZImportListCreateView
 class ProyectosInspectorSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = Proyectos
 		fields = '__all__' 
 
 class InventarioGeneralSerializer(serializers.ModelSerializer):
-	proyecto = ProyectosSerializer(read_only=True)
+	proyecto = KMZImportListCreateView(read_only=True)
+	proyecto_id = serializers.PrimaryKeyRelatedField(queryset=KMZImport.objects.all(), write_only=True, source='proyecto')
 	cableoperador = CableoperadoresSimpleSerializer(read_only=True)
 	cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
 	brigada_responsable = InspectoresSerializer(read_only=True)
 	brigada_responsable_id = serializers.PrimaryKeyRelatedField(queryset=Inspectores.objects.all(), write_only=True, source='brigada_responsable')
 	class Meta:
 		model = InventarioGeneral
-		fields = ['proyecto', 'cableoperador', 'cableoperador_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'mateerial', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
+		fields = ['proyecto','proyecto_id', 'cableoperador', 'cableoperador_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'mateerial', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
 
 class InventarioGeneralSimpleSerializer(serializers.ModelSerializer):
 	class Meta:
