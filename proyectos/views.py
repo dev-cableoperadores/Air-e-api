@@ -28,3 +28,27 @@ class SingleProyectoView(generics.RetrieveUpdateDestroyAPIView):
 class IngresosNoVinculadosListView(generics.ListAPIView):
     queryset = IngresoProyecto.objects.filter(proyectos__isnull=True)
     serializer_class = IngresoProyectoSerializer
+    
+class ProyectosInspeccionView(generics.ListCreateAPIView):
+    queryset = ProyectosInspeccion.objects.all()
+    serializer_class = ProyectosInspectorSerializer
+    
+class SingleProyectosInspeccionView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = ProyectosInspeccion.objects.all()
+    serializer_class = ProyectosInspectorSerializer
+    
+class InventarioGeneralView(generics.ListCreateAPIView):
+    queryset = InventarioGeneral.objects.all()
+    serializer_class = InventarioGeneralSerializer
+
+class SingleInventarioGeneralView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = InventarioGeneral.objects.all()
+    serializer_class = InventarioGeneralSerializer
+
+class PrstsInspeccionadosView(generics.ListAPIView):
+    queryset = InventarioGeneral.objects.all()
+    serializer_class = PrstsInspeccionadosSerializers
+    
+class SinglePrstsInspeccionadosView(generics.RetrieveAPIView):
+    queryset = InventarioGeneral.objects.all()
+    serializer_class = PrstsInspeccionadosSerializers

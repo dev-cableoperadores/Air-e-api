@@ -219,6 +219,7 @@ from inspectores.models import KMZImport
 class ProyectosInspeccion(models.Model):
     nombre = models.CharField(max_length=100)
     kmzimport = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
+    brigadas_asignadas = models.ManyToManyField(Inspectores, related_name='inspecciones_proyectos')
     class Meta:
         db_table = "Proyectos_Inspeccion"
     def __str__(self):
@@ -226,7 +227,7 @@ class ProyectosInspeccion(models.Model):
         
 # inventario para registrar los postes y elementos inspeccionados del proyecto
 class InventarioGeneral(models.Model):
-    proyecto = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
+    proyecto = models.ForeignKey(ProyectosInspeccion, on_delete=models.CASCADE)
     fecha = models.DateField(auto_now_add=True)
     brigada_responsable = models.ForeignKey(Inspectores, on_delete=models.PROTECT)
     numero_poste_en_plano = models.IntegerField()

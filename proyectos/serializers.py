@@ -389,15 +389,28 @@ class ProyectosSerializer(serializers.ModelSerializer):
 				})
 		return data
 #-
-from inspectores.views import KMZImportListCreateView
-class ProyectosInspectorSerializer(serializers.ModelSerializer):
+from inspectores.serializers import *
+class ProyectosInspectorSerializer(serializers.ModelSerializer): 
+	kmzimport = KMZImportSerializer(read_only=True)
+	kmzimport_id = serializers.PrimaryKeyRelatedField(
+		source='kmzimport',
+		queryset=KMZImport.objects.all(),
+		write_only=True,
+	)
+	brigadas_asignadas = InspectoresSerializer(many=True, read_only=True)
+	brigadas_asignadas_ids = serializers.PrimaryKeyRelatedField(
+		source='brigadas_asignadas',
+		queryset=Inspectores.objects.all(),
+		many=True,
+		write_only=True,
+	)
 	class Meta:
 		model = Proyectos
 		fields = '__all__' 
 
 class InventarioGeneralSerializer(serializers.ModelSerializer):
-	proyecto = KMZImportListCreateView(read_only=True)
-	proyecto_id = serializers.PrimaryKeyRelatedField(queryset=KMZImport.objects.all(), write_only=True, source='proyecto')
+	proyecto = ProyectosInspectorSerializer(read_only=True)
+	proyecto_id = serializers.PrimaryKeyRelatedField(queryset=ProyectosInspeccion.objects.all(), write_only=True, source='proyecto')
 	cableoperador = CableoperadoresSimpleSerializer(read_only=True)
 	cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
 	brigada_responsable = InspectoresSerializer(read_only=True)
