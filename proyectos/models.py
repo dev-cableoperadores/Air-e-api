@@ -224,7 +224,37 @@ class ProyectosInspeccion(models.Model):
         db_table = "Proyectos_Inspeccion"
     def __str__(self):
         return self.nombre
-        
+
+CHOICE_TIPO_POSTE = [
+    ('BT', 'BT'),
+    ('MT', 'MT'),
+    ('MT-BT', 'MT-BT'),
+    ('Torre STR', 'Torre STR'),
+    ('Sin identificar', 'Sin identificar'),
+]
+ELEMENTOS_EXISTENTES = [
+    ('Cortacircuitos/Seccionador', 'Cortacircuitos/Seccionador'),
+    ('Transformador de distribucion', 'Transformador de distribución'),
+    ('Interruptor de Potencia', 'Interruptor de Potencia'),
+    ('Reconectador', 'Reconectador'),
+]
+MATERRIAL = [
+    ('Concreto', 'Concreto'),
+    ('Madera', 'Madera'),
+    ('Metalico', 'Metálico'),
+    ('Fibra', 'Fibra'),
+]
+ALTURA = [
+    (8, '8'),
+    (9, '9'),
+    (10, '10'),
+    (11, '11'),
+    (12, '12'),
+    (14, '14'),
+    (16, '16'),
+    (18, '18'),
+    (25, '25'),
+]
 # inventario para registrar los postes y elementos inspeccionados del proyecto
 class InventarioGeneral(models.Model):
     proyecto = models.ForeignKey(ProyectosInspeccion, on_delete=models.CASCADE)
@@ -232,10 +262,10 @@ class InventarioGeneral(models.Model):
     brigada_responsable = models.ForeignKey(Inspectores, on_delete=models.PROTECT)
     numero_poste_en_plano = models.IntegerField()
     coordenada = models.CharField(max_length=100)
-    elementos_existentes = models.CharField(max_length=255)
-    tipo_poste = models.CharField(max_length=100)
-    material = models.CharField(max_length=100)
-    altura = models.FloatField()
+    elementos_existentes = models.CharField(max_length=255, choices=ELEMENTOS_EXISTENTES, null=True, blank=True)
+    tipo_poste = models.CharField(max_length=100, choices=CHOICE_TIPO_POSTE)
+    material = models.CharField(max_length=100, choices=MATERRIAL)
+    altura = models.FloatField(choices=ALTURA)
     cantidad_prst = models.IntegerField()
     observaciones = models.TextField(max_length=1000, null=True, blank=True)
     # ruta de las fotos de los postes inspeccionados
@@ -268,7 +298,7 @@ class PrstsInspeccionados(models.Model):
     # ruta de las fotos de los prsts inspeccionados
     rf1 = models.URLField(max_length=500, null=True, blank=True)
     rf2 = models.URLField(max_length=500, null=True, blank=True)
-    
+    observaciones = models.TextField(max_length=1000, null=True, blank=True)
     class Meta:
         db_table = "Prsts_Inspeccionados"
     

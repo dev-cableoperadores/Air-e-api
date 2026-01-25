@@ -405,24 +405,22 @@ class ProyectosInspectorSerializer(serializers.ModelSerializer):
 		write_only=True,
 	)
 	class Meta:
-		model = Proyectos
-		fields = '__all__' 
+		model = ProyectosInspeccion
+		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre'] 
 
 class InventarioGeneralSerializer(serializers.ModelSerializer):
 	proyecto = ProyectosInspectorSerializer(read_only=True)
 	proyecto_id = serializers.PrimaryKeyRelatedField(queryset=ProyectosInspeccion.objects.all(), write_only=True, source='proyecto')
-	cableoperador = CableoperadoresSimpleSerializer(read_only=True)
-	cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
 	brigada_responsable = InspectoresSerializer(read_only=True)
 	brigada_responsable_id = serializers.PrimaryKeyRelatedField(queryset=Inspectores.objects.all(), write_only=True, source='brigada_responsable')
 	class Meta:
 		model = InventarioGeneral
-		fields = ['proyecto','proyecto_id', 'cableoperador', 'cableoperador_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'mateerial', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
+		fields = ['proyecto','proyecto_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'material', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
 
 class InventarioGeneralSimpleSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = InventarioGeneral
-		fields = ['id', 'proyecto', 'cableoperador', 'fecha', 'numero_poste_en_plano']
+		fields = ['id', 'proyecto', 'fecha', 'numero_poste_en_plano']
 
 class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
 	inventario = InventarioGeneralSimpleSerializer(read_only=True)
@@ -431,4 +429,4 @@ class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
 	cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
 	class Meta:
 		model = PrstsInspeccionados
-		fields = ['inventario','inventario_id', 'cableoperador','cableoperador_id', 'cable', 'caja_empalme', 'nap', 'reserva','stp','bajante', 'amplificador', 'fuentes', 'receptor_optico','antena','gabinete','otro','rf1','rf2' 'observaciones']
+		fields = ['inventario','inventario_id', 'cableoperador','cableoperador_id', 'cable', 'caja_empalme', 'nap', 'reserva','stp','bajante', 'amplificador', 'fuentes', 'receptor_optico','antena','gabinete','otro','rf1','rf2', 'observaciones']

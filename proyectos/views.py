@@ -45,10 +45,10 @@ class SingleInventarioGeneralView(generics.RetrieveUpdateDestroyAPIView):
     queryset = InventarioGeneral.objects.all()
     serializer_class = InventarioGeneralSerializer
 
-class PrstsInspeccionadosView(generics.ListAPIView):
-    queryset = InventarioGeneral.objects.all()
+class PrstsInspeccionadosView(generics.ListCreateAPIView):
+    queryset = PrstsInspeccionados.objects.all()
     serializer_class = PrstsInspeccionadosSerializers
     
 class SinglePrstsInspeccionadosView(generics.RetrieveAPIView):
-    queryset = InventarioGeneral.objects.all()
+    queryset = PrstsInspeccionados.objects.all()
     serializer_class = PrstsInspeccionadosSerializers

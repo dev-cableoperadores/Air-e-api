@@ -5,7 +5,7 @@ urlpatterns = [
     path('ingreso/<str:pk>/', views.SingleIngresoProyectoView.as_view(), name='single-ingreso-proyecto'),
     path('ingreso-no-vinculados/', views.IngresosNoVinculadosListView.as_view(), name='ingresos-no-vinculados'),
     path('list/', views.ProyectosView.as_view(), name='proyectos'),
-    path('<str:pk>/', views.SingleProyectoView.as_view(), name='single-proyecto'),
+    path('single/<str:pk>/', views.SingleProyectoView.as_view(), name='single-proyecto'),
     #----------------------------------------------------
     path('asignacion/', views.ProyectosInspeccionView.as_view(), name='asignacion-proyectos'),
     path('asignacion/<str:pk>/', views.SingleProyectosInspeccionView.as_view(), name='single-asignacion-proyecto'),
