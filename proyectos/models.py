@@ -220,11 +220,17 @@ class ProyectosInspeccion(models.Model):
     nombre = models.CharField(max_length=100)
     kmzimport = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
     brigadas_asignadas = models.ManyToManyField(Inspectores, related_name='inspecciones_proyectos')
+    inspeccionado = models.BooleanField(default=False)
+    fecha_asignacion = models.DateField(auto_now_add=True)
+    fecha_inspeccion = models.DateField(null=True, blank=True)
     class Meta:
         db_table = "Proyectos_Inspeccion"
     def __str__(self):
         return self.nombre
+    
 
+
+# choices para el tipo de poste
 CHOICE_TIPO_POSTE = [
     ('BT', 'BT'),
     ('MT', 'MT'),
@@ -260,7 +266,7 @@ class InventarioGeneral(models.Model):
     proyecto = models.ForeignKey(ProyectosInspeccion, on_delete=models.CASCADE)
     fecha = models.DateField(auto_now_add=True)
     brigada_responsable = models.ForeignKey(Inspectores, on_delete=models.PROTECT)
-    numero_poste_en_plano = models.IntegerField()
+    numero_poste_en_plano = models.CharField(max_length=10)
     coordenada = models.CharField(max_length=100)
     elementos_existentes = models.CharField(max_length=255, choices=ELEMENTOS_EXISTENTES, null=True, blank=True)
     tipo_poste = models.CharField(max_length=100, choices=CHOICE_TIPO_POSTE)

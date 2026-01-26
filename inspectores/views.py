@@ -5,7 +5,7 @@ from API.permissions import IsGroupMemberForWriteAndDelete
 from rest_framework.response import Response
 from django.db import transaction
 from rest_framework.permissions import IsAuthenticated
-
+from django.db.models import Q
 class InspectoresView(generics.ListCreateAPIView):
     queryset = Inspectores.objects.all()
     serializer_class = InspectoresSerializer
@@ -101,3 +101,14 @@ class KMZImportListCreateView(generics.ListCreateAPIView):
             altitude=coord_data.get('alt', 0),
             order=order
         )
+        
+class KMZImportNOVinculados(generics.ListCreateAPIView):
+    queryset = KMZImport.objects.all().order_by('-uploaded_at').filter(proyectosinspeccion__isnull=True)
+    serializer_class = KMZImportSerializer
+    permission_classes = [IsAuthenticated]
+    
+# kmzimport que no hayan terminado la inspeccion
+class KMZImportInspeccionadosView(generics.ListCreateAPIView):
+    queryset = KMZImport.objects.all().order_by('-uploaded_at').filter(Q(proyectosinspeccion__inspeccionado=False) | Q(proyectosinspeccion__isnull=True))
+    serializer_class = KMZImportSerializer
+    permission_classes = [IsAuthenticated]

@@ -406,7 +406,7 @@ class ProyectosInspectorSerializer(serializers.ModelSerializer):
 	)
 	class Meta:
 		model = ProyectosInspeccion
-		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id'] 
+		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id', 'inspeccionado'] 
 
 class InventarioGeneralSerializer(serializers.ModelSerializer):
 	proyecto = ProyectosInspectorSerializer(read_only=True)
@@ -415,7 +415,7 @@ class InventarioGeneralSerializer(serializers.ModelSerializer):
 	brigada_responsable_id = serializers.PrimaryKeyRelatedField(queryset=Inspectores.objects.all(), write_only=True, source='brigada_responsable')
 	class Meta:
 		model = InventarioGeneral
-		fields = ['proyecto','proyecto_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'material', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
+		fields = ['id', 'proyecto', 'proyecto_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'material', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
 
 class InventarioGeneralSimpleSerializer(serializers.ModelSerializer):
 	class Meta:

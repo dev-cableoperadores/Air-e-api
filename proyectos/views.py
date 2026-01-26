@@ -30,9 +30,15 @@ class IngresosNoVinculadosListView(generics.ListAPIView):
     serializer_class = IngresoProyectoSerializer
     
 class ProyectosInspeccionView(generics.ListCreateAPIView):
-    queryset = ProyectosInspeccion.objects.all()
+    #queryset = ProyectosInspeccion.objects.all()
     serializer_class = ProyectosInspectorSerializer
-    
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff == True:
+            return ProyectosInspeccion.objects.all().order_by('inspeccionado')
+        else:
+            return ProyectosInspeccion.objects.filter(brigadas_asignadas__user=user, inspeccionado=False)
+        
 class SingleProyectosInspeccionView(generics.RetrieveUpdateDestroyAPIView):
     queryset = ProyectosInspeccion.objects.all()
     serializer_class = ProyectosInspectorSerializer
@@ -40,6 +46,7 @@ class SingleProyectosInspeccionView(generics.RetrieveUpdateDestroyAPIView):
 class InventarioGeneralView(generics.ListCreateAPIView):
     queryset = InventarioGeneral.objects.all()
     serializer_class = InventarioGeneralSerializer
+    search_fields = ['proyecto__id']
 
 class SingleInventarioGeneralView(generics.RetrieveUpdateDestroyAPIView):
     queryset = InventarioGeneral.objects.all()
