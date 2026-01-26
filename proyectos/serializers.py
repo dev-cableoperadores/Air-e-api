@@ -406,7 +406,7 @@ class ProyectosInspectorSerializer(serializers.ModelSerializer):
 	)
 	class Meta:
 		model = ProyectosInspeccion
-		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre'] 
+		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id'] 
 
 class InventarioGeneralSerializer(serializers.ModelSerializer):
 	proyecto = ProyectosInspectorSerializer(read_only=True)
