@@ -31,6 +31,7 @@ class GeoFeature(models.Model):
         ('point', 'Punto'),
         ('linestring', 'Línea'),
         ('polygon', 'Polígono'),
+        ('poste', 'Poste'),
     ]
     
     kmz_import = models.ForeignKey(KMZImport, on_delete=models.CASCADE, related_name='features')

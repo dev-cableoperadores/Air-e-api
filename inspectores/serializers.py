@@ -32,7 +32,8 @@ class KMZImportSerializer(serializers.ModelSerializer):
         filtered_features = []
         for feature in representation['features']:
             try:
-                if feature['feature_type'] == 'linestring' or int(feature['name']):
+                if feature['feature_type'] == 'linestring' or '[POSTE]' in feature['name']:
+                    feature['name'] = feature['name'].replace('[POSTE] ', '')
                     filtered_features.append(feature)
             except ValueError:
                 continue

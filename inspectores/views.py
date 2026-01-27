@@ -66,7 +66,8 @@ class KMZImportListCreateView(generics.ListCreateAPIView):
         type_map = {
             'point': 'point',
             'linestring': 'linestring',
-            'polygon': 'polygon'
+            'polygon': 'polygon',
+            'poste': 'point'
         }
 
         for feature_data in features:
@@ -75,18 +76,21 @@ class KMZImportListCreateView(generics.ListCreateAPIView):
             
             if not db_type:
                 continue
-
+            final_name = feature_data.get('name', '')
+            if feature_type == 'poste':
+                # Le agregamos un prefijo único. Ej: "P1" se convierte en "[POSTE] P1"
+                final_name = f"[POSTE] {final_name}"
             geo_feature = GeoFeature.objects.create(
                 kmz_import=kmz_import,
                 feature_type=db_type,
-                name=feature_data.get('name', ''),
+                name=final_name,
                 description=feature_data.get('description', '')
             )
 
             coordinates = feature_data.get('coordinates')
             
             # Manejo de coordenadas
-            if feature_type == 'point':
+            if feature_type in ['point', 'poste']:
                 self._create_point(geo_feature, coordinates, 0)
             else:
                 for index, coord in enumerate(coordinates):
