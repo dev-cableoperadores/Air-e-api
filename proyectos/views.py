@@ -3,6 +3,8 @@ from .serializers import *
 from rest_framework import generics, filters
 from rest_framework.response import Response
 from API.permissions import IsGroupMemberForWriteAndDelete
+import django_filters
+from django_filters.rest_framework import DjangoFilterBackend
 # Importaciones para Caching
 from django.core.cache import cache # ¡IMPORTANTE para invalidar el caché!
 # Create your views here.
@@ -52,10 +54,25 @@ class SingleInventarioGeneralView(generics.RetrieveUpdateDestroyAPIView):
     queryset = InventarioGeneral.objects.all()
     serializer_class = InventarioGeneralSerializer
 
+class FilterPrst(django_filters.FilterSet):
+    inventario = django_filters.NumberFilter(
+        field_name='inventario__id',
+        lookup_expr='exact'
+    )
+    class Meta:
+        model = PrstsInspeccionados
+        fields = ['inventario']
 class PrstsInspeccionadosView(generics.ListCreateAPIView):
     queryset = PrstsInspeccionados.objects.all()
     serializer_class = PrstsInspeccionadosSerializers
-    
+    search_fields =['inventario__id']
+    filter_backends = [
+        DjangoFilterBackend,      # Para filtros exactos (estado_contrato, cableoperador)
+        filters.SearchFilter,      # Para búsqueda por texto (search)
+        filters.OrderingFilter     # Para ordenamiento
+    ]
+    filterset_class = FilterPrst
 class SinglePrstsInspeccionadosView(generics.RetrieveAPIView):
     queryset = PrstsInspeccionados.objects.all()
     serializer_class = PrstsInspeccionadosSerializers
+    

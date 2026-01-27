@@ -429,4 +429,4 @@ class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
 	cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
 	class Meta:
 		model = PrstsInspeccionados
-		fields = ['inventario','inventario_id', 'cableoperador','cableoperador_id', 'cable', 'caja_empalme', 'nap', 'reserva','stp','bajante', 'amplificador', 'fuentes', 'receptor_optico','antena','gabinete','otro','rf1','rf2', 'observaciones']
+		fields = ['id','inventario','inventario_id', 'cableoperador','cableoperador_id', 'cable', 'caja_empalme', 'nap', 'reserva','stp','bajante', 'amplificador', 'fuentes', 'receptor_optico','antena','gabinete','otro','rf1','rf2', 'observaciones']
