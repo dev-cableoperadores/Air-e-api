@@ -3,6 +3,8 @@ from .serializers import *
 from rest_framework import generics, filters
 from rest_framework.response import Response
 from API.permissions import IsGroupMemberForWriteAndDelete
+import django_filters
+from django_filters.rest_framework import DjangoFilterBackend
 # Importaciones para Caching
 from django.core.cache import cache # ¡IMPORTANTE para invalidar el caché!
 # Create your views here.
@@ -28,3 +30,49 @@ class SingleProyectoView(generics.RetrieveUpdateDestroyAPIView):
 class IngresosNoVinculadosListView(generics.ListAPIView):
     queryset = IngresoProyecto.objects.filter(proyectos__isnull=True)
     serializer_class = IngresoProyectoSerializer
+    
+class ProyectosInspeccionView(generics.ListCreateAPIView):
+    #queryset = ProyectosInspeccion.objects.all()
+    serializer_class = ProyectosInspectorSerializer
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff == True:
+            return ProyectosInspeccion.objects.all().order_by('inspeccionado')
+        else:
+            return ProyectosInspeccion.objects.filter(brigadas_asignadas__user=user, inspeccionado=False)
+        
+class SingleProyectosInspeccionView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = ProyectosInspeccion.objects.all()
+    serializer_class = ProyectosInspectorSerializer
+    
+class InventarioGeneralView(generics.ListCreateAPIView):
+    queryset = InventarioGeneral.objects.all()
+    serializer_class = InventarioGeneralSerializer
+    search_fields = ['proyecto__id']
+
+class SingleInventarioGeneralView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = InventarioGeneral.objects.all()
+    serializer_class = InventarioGeneralSerializer
+
+class FilterPrst(django_filters.FilterSet):
+    inventario = django_filters.NumberFilter(
+        field_name='inventario__id',
+        lookup_expr='exact'
+    )
+    class Meta:
+        model = PrstsInspeccionados
+        fields = ['inventario']
+class PrstsInspeccionadosView(generics.ListCreateAPIView):
+    queryset = PrstsInspeccionados.objects.all()
+    serializer_class = PrstsInspeccionadosSerializers
+    search_fields =['inventario__id']
+    filter_backends = [
+        DjangoFilterBackend,      # Para filtros exactos (estado_contrato, cableoperador)
+        filters.SearchFilter,      # Para búsqueda por texto (search)
+        filters.OrderingFilter     # Para ordenamiento
+    ]
+    filterset_class = FilterPrst
+class SinglePrstsInspeccionadosView(generics.RetrieveAPIView):
+    queryset = PrstsInspeccionados.objects.all()
+    serializer_class = PrstsInspeccionadosSerializers
+    

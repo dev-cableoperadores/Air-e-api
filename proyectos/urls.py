@@ -5,5 +5,14 @@ urlpatterns = [
     path('ingreso/<str:pk>/', views.SingleIngresoProyectoView.as_view(), name='single-ingreso-proyecto'),
     path('ingreso-no-vinculados/', views.IngresosNoVinculadosListView.as_view(), name='ingresos-no-vinculados'),
     path('list/', views.ProyectosView.as_view(), name='proyectos'),
-    path('<str:pk>/', views.SingleProyectoView.as_view(), name='single-proyecto'),
+    path('single/<str:pk>/', views.SingleProyectoView.as_view(), name='single-proyecto'),
+    #----------------------------------------------------
+    path('asignacion/', views.ProyectosInspeccionView.as_view(), name='asignacion-proyectos'),
+    path('asignacion/<int:pk>/', views.SingleProyectosInspeccionView.as_view(), name='single-asignacion-proyecto'),
+    
+    path('inventario/', views.InventarioGeneralView.as_view(), name='inventario-general'),
+    path('inventario/<int:pk>/', views.SingleInventarioGeneralView.as_view(), name='single-inventario-general'),
+    #----------------------------------------------------
+    path('prsts-inspeccionados/', views.PrstsInspeccionadosView.as_view(), name='prsts-inspeccionados'),
+    path('prsts-inspeccionados/<int:pk>/', views.SinglePrstsInspeccionadosView.as_view(), name='single-prsts-inspeccionados'),
 ]

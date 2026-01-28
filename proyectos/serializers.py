@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import *
 from django.db import transaction
-from cableoperadores.serializers import CableoperadoresSerializer, UserSerializer
+from cableoperadores.serializers import CableoperadoresSerializer, UserSerializer, CableoperadoresSimpleSerializer
 from inspectores.serializers import InspectoresSerializer
 from cableoperadores.models import Cableoperadores
 from datetime import datetime, date, timedelta
@@ -388,3 +388,45 @@ class ProyectosSerializer(serializers.ModelSerializer):
 					'fecha_analisis_inspeccion': 'La fecha de análisis no puede ser anterior a la fecha de inspección.'
 				})
 		return data
+#-
+from inspectores.serializers import *
+class ProyectosInspectorSerializer(serializers.ModelSerializer): 
+	kmzimport = KMZImportSerializer(read_only=True)
+	kmzimport_id = serializers.PrimaryKeyRelatedField(
+		source='kmzimport',
+		queryset=KMZImport.objects.all(),
+		write_only=True,
+	)
+	brigadas_asignadas = InspectoresSerializer(many=True, read_only=True)
+	brigadas_asignadas_ids = serializers.PrimaryKeyRelatedField(
+		source='brigadas_asignadas',
+		queryset=Inspectores.objects.all(),
+		many=True,
+		write_only=True,
+	)
+	class Meta:
+		model = ProyectosInspeccion
+		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id', 'inspeccionado'] 
+
+class InventarioGeneralSerializer(serializers.ModelSerializer):
+	proyecto = ProyectosInspectorSerializer(read_only=True)
+	proyecto_id = serializers.PrimaryKeyRelatedField(queryset=ProyectosInspeccion.objects.all(), write_only=True, source='proyecto')
+	brigada_responsable = InspectoresSerializer(read_only=True)
+	brigada_responsable_id = serializers.PrimaryKeyRelatedField(queryset=Inspectores.objects.all(), write_only=True, source='brigada_responsable')
+	class Meta:
+		model = InventarioGeneral
+		fields = ['id', 'proyecto', 'proyecto_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'material', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
+
+class InventarioGeneralSimpleSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = InventarioGeneral
+		fields = ['id', 'proyecto', 'fecha', 'numero_poste_en_plano']
+
+class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
+	inventario = InventarioGeneralSimpleSerializer(read_only=True)
+	inventario_id = serializers.PrimaryKeyRelatedField(queryset=InventarioGeneral.objects.all(), write_only=True, source='inventario')
+	cableoperador = CableoperadoresSimpleSerializer(read_only=True)
+	cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
+	class Meta:
+		model = PrstsInspeccionados
+		fields = ['id','inventario','inventario_id', 'cableoperador','cableoperador_id', 'cable', 'caja_empalme', 'nap', 'reserva','stp','bajante', 'amplificador', 'fuentes', 'receptor_optico','antena','gabinete','otro','rf1','rf2', 'observaciones']

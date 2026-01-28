@@ -214,3 +214,99 @@ class Proyectos(models.Model):
     def __str__(self):
         return f"Proyecto {self.datos_ingreso.OT_AIRE}"
     
+from inspectores.models import KMZImport
+    
+class ProyectosInspeccion(models.Model):
+    nombre = models.CharField(max_length=100)
+    kmzimport = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
+    brigadas_asignadas = models.ManyToManyField(Inspectores, related_name='inspecciones_proyectos')
+    inspeccionado = models.BooleanField(default=False)
+    fecha_asignacion = models.DateField(auto_now_add=True)
+    fecha_inspeccion = models.DateField(null=True, blank=True)
+    class Meta:
+        db_table = "Proyectos_Inspeccion"
+    def __str__(self):
+        return self.nombre
+    
+
+
+# choices para el tipo de poste
+CHOICE_TIPO_POSTE = [
+    ('BT', 'BT'),
+    ('MT', 'MT'),
+    ('MT-BT', 'MT-BT'),
+    ('Torre STR', 'Torre STR'),
+    ('Sin identificar', 'Sin identificar'),
+]
+ELEMENTOS_EXISTENTES = [
+    ('Cortacircuitos/Seccionador', 'Cortacircuitos/Seccionador'),
+    ('Transformador de distribucion', 'Transformador de distribución'),
+    ('Interruptor de Potencia', 'Interruptor de Potencia'),
+    ('Reconectador', 'Reconectador'),
+]
+MATERRIAL = [
+    ('Concreto', 'Concreto'),
+    ('Madera', 'Madera'),
+    ('Metalico', 'Metálico'),
+    ('Fibra', 'Fibra'),
+]
+ALTURA = [
+    (8, '8'),
+    (9, '9'),
+    (10, '10'),
+    (11, '11'),
+    (12, '12'),
+    (14, '14'),
+    (16, '16'),
+    (18, '18'),
+    (25, '25'),
+]
+# inventario para registrar los postes y elementos inspeccionados del proyecto
+class InventarioGeneral(models.Model):
+    proyecto = models.ForeignKey(ProyectosInspeccion, on_delete=models.CASCADE)
+    fecha = models.DateField(auto_now_add=True)
+    brigada_responsable = models.ForeignKey(Inspectores, on_delete=models.PROTECT)
+    numero_poste_en_plano = models.CharField(max_length=10)
+    coordenada = models.CharField(max_length=100)
+    elementos_existentes = models.CharField(max_length=255, choices=ELEMENTOS_EXISTENTES, null=True, blank=True)
+    tipo_poste = models.CharField(max_length=100, choices=CHOICE_TIPO_POSTE)
+    material = models.CharField(max_length=100, choices=MATERRIAL)
+    altura = models.FloatField(choices=ALTURA)
+    cantidad_prst = models.IntegerField()
+    observaciones = models.TextField(max_length=1000, null=True, blank=True)
+    # ruta de las fotos de los postes inspeccionados
+    rf1 = models.URLField(max_length=500, null=True, blank=True)
+    rf2 = models.URLField(max_length=500, null=True, blank=True)
+    rf3 = models.URLField(max_length=500, null=True, blank=True)
+
+    class Meta:
+        db_table = "Inventario_Proyectos"
+    
+    def __str__(self):
+        return f"{self.proyecto} - {self.fecha}"
+
+# prsts de los proyectos inspeccionados
+class PrstsInspeccionados(models.Model):
+    inventario = models.ForeignKey(InventarioGeneral, on_delete=models.CASCADE)
+    cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE)
+    cable = models.IntegerField(default=0)
+    caja_empalme = models.IntegerField(default=0)
+    reserva = models.IntegerField(default=0)
+    nap = models.IntegerField(default=0)
+    stp = models.IntegerField(default=0)
+    bajante = models.IntegerField(default=0)
+    amplificador = models.IntegerField(default=0)
+    fuentes = models.IntegerField(default=0)
+    receptor_optico = models.IntegerField(default=0)
+    antena = models.IntegerField(default=0)
+    gabinete = models.IntegerField(default=0)
+    otro = models.IntegerField(default=0)
+    # ruta de las fotos de los prsts inspeccionados
+    rf1 = models.URLField(max_length=500, null=True, blank=True)
+    rf2 = models.URLField(max_length=500, null=True, blank=True)
+    observaciones = models.TextField(max_length=1000, null=True, blank=True)
+    class Meta:
+        db_table = "Prsts_Inspeccionados"
+    
+    def __str__(self):
+        return f"{self.inventario} - {self.cableoperador.nombre}"

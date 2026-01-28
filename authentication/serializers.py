@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 from rest_framework.validators import UniqueValidator
 from django.contrib.auth.password_validation import validate_password
-
+from inspectores.models import Inspectores
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(
         required=True,
@@ -43,7 +43,12 @@ from django.contrib.auth import get_user_model
 User = get_user_model()
 
 class UserSerializer(serializers.ModelSerializer):
+    # Campo que valida si esta vinculado al modelo Inspectores
+    is_inspector = serializers.SerializerMethodField(read_only=True)
     class Meta:
         model = User
         # Define los campos que quieres enviar al frontend
-        fields = ('id', 'username', 'email', 'first_name', 'last_name')
+        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'is_inspector', 'is_staff')
+        
+    def get_is_inspector(self, obj):
+        return Inspectores.objects.filter(user=obj).exists()
