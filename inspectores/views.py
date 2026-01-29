@@ -106,6 +106,14 @@ class KMZImportListCreateView(generics.ListCreateAPIView):
             order=order
         )
         
+class KMZImportDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """
+    Vista para ver, actualizar o eliminar una importación de KMZ específica.
+    """
+    queryset = KMZImport.objects.all()
+    serializer_class = KMZImportSerializer
+    permission_classes = [IsAuthenticated] # O IsGroupMemberForWriteAndDelete si prefieres
+
 class KMZImportNOVinculados(generics.ListCreateAPIView):
     queryset = KMZImport.objects.all().order_by('-uploaded_at').filter(proyectosinspeccion__isnull=True)
     serializer_class = KMZImportSerializer
