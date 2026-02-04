@@ -19,9 +19,10 @@ class CableoperadoresSerializer(serializers.ModelSerializer):
         model = Cableoperadores
         fields = '__all__'
 class CableoperadoresSimpleSerializer(serializers.ModelSerializer):
+    ejecutiva = UserSerializer(read_only=True)
     class Meta:
         model = Cableoperadores
-        fields = ['id', 'nombre', 'nombre_largo']
+        fields = ['id', 'nombre', 'nombre_largo', 'ejecutiva']
 
 class GroupSerializer(serializers.ModelSerializer):
     class Meta:
