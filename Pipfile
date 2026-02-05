@@ -26,6 +26,8 @@ supabase = "*"
 inflection = "*"
 uritemplate = "*"
 django-filter = ">=24.1,<25"
+pandas = "*"
+openpyxl = "*"
 
 [dev-packages]
 
