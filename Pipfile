@@ -12,7 +12,6 @@ djangorestframework-xml = "*"
 djangorestframework-csv = "*"
 djangorestframework-yaml = "*"
 bleach = "*"
-django-filter = "*"
 djoser = "*"
 djangorestframework-simplejwt = "*"
 python-dotenv = "*"
@@ -24,6 +23,9 @@ gunicorn = "*"
 whitenoise = "*"
 dj-database-url = "*"
 supabase = "*"
+inflection = "*"
+uritemplate = "*"
+django-filter = ">=24.1,<25"
 
 [dev-packages]
 
