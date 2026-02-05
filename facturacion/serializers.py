@@ -3,7 +3,7 @@ from .models import *
 from cableoperadores.serializers import *
 from django.db.models import Sum
 from decimal import Decimal, ROUND_HALF_UP
-from datetime import date
+from django.utils import timezone
 
 class RegistroPagoSerializer(serializers.ModelSerializer):
     class Meta:
@@ -13,6 +13,7 @@ class FacturaSerializer(serializers.ModelSerializer):
     # Campo que calcula la suma de pagos (solo lectura)
     monto_pagado = serializers.SerializerMethodField()
     estado = serializers.SerializerMethodField()
+    esta_vencida = serializers.SerializerMethodField()
     #cableoperador = serializers.CharField(source='contratos.cableoperador.nombre', read_only=True)
     # Representación completa en la respuesta
     cableoperador = CableoperadoresSimpleSerializer(read_only=True)
@@ -79,8 +80,21 @@ class FacturaSerializer(serializers.ModelSerializer):
             print(f"Factura {obj.Num_factura} actualizada a {nuevo_estado}")
         
         return nuevo_estado # Retornamos el nuevo estado directamente  # Retorna el estado original si no coincide con ninguna condición
-
+    def get_esta_vencida(self, obj):
+        fecha_actual = timezone.now().date()
         
+        # 1. Determinar el estado lógico actual
+        # Si la fecha de vencimiento es menor a hoy, debería estar vencida (True)
+        deberia_estar_vencida = obj.Fecha_vencimiento < fecha_actual
+
+        # 2. Verificar si el estado en la base de datos es diferente al lógico
+        if obj.esta_vencida != deberia_estar_vencida:
+            obj.esta_vencida = deberia_estar_vencida
+            # update_fields es clave para no sobreescribir otros campos por error
+            obj.save(update_fields=['esta_vencida']) 
+            print(f'Factura {obj} actualizada: {obj.esta_vencida}')
+
+        return obj.esta_vencida
 class AcuerdoPagoSerializers(serializers.ModelSerializer):
     class Meta:
         model = Acuerdo_pago

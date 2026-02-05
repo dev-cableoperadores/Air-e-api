@@ -1,6 +1,6 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
-
+from django.utils import timezone
 # Create your models here.
 class Facturacion(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE, default=1)
@@ -28,6 +28,17 @@ class Facturacion(models.Model):
     Factura_aceptada = models.BooleanField(default=True, verbose_name='Factura Aceptada')
     Factura_CRC = models.BooleanField(default=False, verbose_name='Factura CRC')
     acuerdo_pago = models.BooleanField(default=False, verbose_name='Acuerdo de Pago')
+    esta_vencida = models.BooleanField(default=False, verbose_name='¿Está vencida?')
+
+    def save(self, *args, **kwargs):
+        # Lógica manual: Comparar antes de guardar
+        if self.Fecha_vencimiento < timezone.now().date():
+            self.esta_vencida = True
+        else:
+            self.esta_vencida = False
+            
+        super(Facturacion, self).save(*args, **kwargs)
+    
     def __str__(self):
         return f"Factura {self.Num_factura} - {self.cableoperador.nombre} - {self.pk}"
     class Meta:

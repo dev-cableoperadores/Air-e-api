@@ -34,17 +34,20 @@ class FacturaFilter(django_filters.FilterSet):
         field_name='cableoperador__id',
         lookup_expr='exact'
     )
-    
+    esta_vencida =  django_filters.BooleanFilter(
+        field_name='esta_vencida',
+        lookup_expr='exact'
+    )
     class Meta:
         model = Facturacion
-        fields = ['estado', 'cableoperador']
+        fields = ['estado', 'cableoperador', 'esta_vencida']
         
 # --- FACTURAS ---
 class FacturaListCreateView(generics.ListCreateAPIView):
     serializer_class = FacturaSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
     filterset_class = FacturaFilter
-    search_fields = ['cableoperador__id','Num_factura','estado','cableoperador__nombre']
+    search_fields = ['cableoperador__id','Num_factura','estado','cableoperador__nombre', 'esta_vencida']
     ordering_fields = ['Fecha_facturacion', 'Mes_uso', 'estado']
     pagination_class = CustomLimitOffsetPagination
     permission_classes = [IsGroupMemberForWriteAndDelete]
@@ -59,9 +62,10 @@ class FacturaListCreateView(generics.ListCreateAPIView):
         offset = request.query_params.get('desplazamiento', 0)
         search = request.query_params.get('search', '')
         estado = request.query_params.get('estado', '')
+        esta_vencida = request.query_params.get('esta_vencida', '')
         cableoperador = request.query_params.get('cableoperador', '')
         ordering = request.query_params.get('ordering', '')
-        return f"{FACTURAS_LIST_CACHE_KEY}:limit={limit}:offset={offset}:search={search}:estado={estado}:cableoperador={cableoperador}:ordering={ordering}"
+        return f"{FACTURAS_LIST_CACHE_KEY}:limit={limit}:offset={offset}:search={search}:estado={estado}:cableoperador={cableoperador}:ordering={ordering}:esta_vencida={esta_vencida}"
     
     # 🚨 NUEVO: Sobrescribimos el método 'list' para manejar la caché manualmente
     def list(self, request, *args, **kwargs):
