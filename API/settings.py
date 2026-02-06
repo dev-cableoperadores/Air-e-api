@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'inspectores',
     'corsheaders',
     'postes',
+    'coordenadas',
 ]
 
 MIDDLEWARE = [
