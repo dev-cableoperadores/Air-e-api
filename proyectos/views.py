@@ -72,7 +72,7 @@ class PrstsInspeccionadosView(generics.ListCreateAPIView):
         filters.OrderingFilter     # Para ordenamiento
     ]
     filterset_class = FilterPrst
-class SinglePrstsInspeccionadosView(generics.RetrieveAPIView):
+class SinglePrstsInspeccionadosView(generics.RetrieveUpdateDestroyAPIView):
     queryset = PrstsInspeccionados.objects.all()
     serializer_class = PrstsInspeccionadosSerializers
     
