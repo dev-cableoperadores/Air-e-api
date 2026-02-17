@@ -1,6 +1,7 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
 from django.utils import timezone
+from API.constants import ESTADO_CHOICES
 # Create your models here.
 class Facturacion(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE, default=1)
@@ -11,20 +12,7 @@ class Facturacion(models.Model):
     Valor_iva_millones = models.FloatField(verbose_name='Valor en millones')
     Fecha_vencimiento = models.DateField(verbose_name='Fecha de Vencimiento')
     Periodo_vencimiento = models.DateField(verbose_name='Periodo de Vencimiento')
-    # Estado de la Factura
-    ESTADO_CHOICES = [
-        ('Pendiente', 'Pendiente'),
-        ('PagadaParcial', 'Pago Parcial'),
-        ('Pagada', 'Pagada'),
-        ('Anulada', 'Anulada'),
-        ('Acuerdo de pago', 'Acuerdo de pago'),
-    ]
-    estado = models.CharField(
-        max_length=20,
-        choices=ESTADO_CHOICES,
-        default='Pendiente',
-        verbose_name='Estado de Pago'
-    )
+    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='Pendiente', verbose_name='Estado de Pago')
     Factura_aceptada = models.BooleanField(default=True, verbose_name='Factura Aceptada')
     Factura_CRC = models.BooleanField(default=False, verbose_name='Factura CRC')
     acuerdo_pago = models.BooleanField(default=False, verbose_name='Acuerdo de Pago')
@@ -43,7 +31,8 @@ class Facturacion(models.Model):
         return f"Factura {self.Num_factura} - {self.cableoperador.nombre} - {self.pk}"
     class Meta:
         db_table = 'Facturacion'
-        
+
+# Modelos para los registros de pagos y acuerdos de pago relacionados con la facturación
 class registro_pago(models.Model):
     facturacion = models.ForeignKey(Facturacion, related_name='pagos', on_delete=models.CASCADE)
     fecha_pago = models.DateField(verbose_name='Fecha pago')
@@ -63,19 +52,6 @@ class registro_pago(models.Model):
     class Meta:
         db_table = 'Registro_pago'
         
-# class registro_acuerdo_pago(models.Model):
-#     facturacion = models.ForeignKey(Facturacion, on_delete=models.CASCADE)
-#     fecha_acuerdo = models.DateField(verbose_name='Fecha de Acuerdo')
-#     monto_acuerdo = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Monto del Acuerdo')
-#     fecha_pago_acuerdo = models.DateField(verbose_name='Fecha de Pago del Acuerdo', null=True, blank=True)
-#     observaciones = models.TextField(blank=True, null=True)
-
-#     def __str__(self):
-#         return f"Acuerdo de pago para {self.facturacion.Num_factura} - {self.fecha_acuerdo}"
-
-#     class Meta:
-#         db_table = 'Registro_acuerdo_pago'
-
 class Acuerdo_pago(models.Model):
     facturacion = models.ForeignKey(Facturacion, related_name='acuerdos', on_delete=models.CASCADE)
     fecha_acuerdo = models.DateField(verbose_name='Fecha de Acuerdo')

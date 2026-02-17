@@ -21,10 +21,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env_path = BASE_DIR / '.env'
 load_dotenv(dotenv_path=env_path)
 
-# 3. Verificación (Prints de diagnóstico)
-
-
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -74,23 +70,26 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
 ]
+
+# se carga desde .env para facilitar cambios sin tocar el código
 FRONTEND_1 = os.getenv('HOST_FRONTEND')
 FRONTEND_2 = os.getenv('HOST_FRONTEND_A')
 FRONTEND_3 = os.getenv('HOST_TUNEL')
+
 # 🛑 CONFIGURACIÓN DE CORS
 CORS_ALLOWED_ORIGINS = [
     FRONTEND_1,  # Si usas localhost en lugar de 127.0.0.1
     FRONTEND_2,
     FRONTEND_3,
-    # Añade cualquier otro frontend que uses, ej: "http://dominio-web.com"
+    # ej: "http://dominio-web.com"
 ]
+
 # 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
 CSRF_TRUSTED_ORIGINS = [
 # Permite que este origen haga POST/PUT/DELETE
     FRONTEND_1,  # Carga desde .env
     FRONTEND_2,
     FRONTEND_3,
-#     # Añade cualquier otro frontend que uses
     # Si tienes un subdominio o usas HTTPS, añádelo aquí
     # 'https://*.example.com',
 ]
@@ -117,8 +116,7 @@ WSGI_APPLICATION = 'API.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
-
+"""Esta configuración de base de datos es para MySQL. Si quieres usar PostgreSQL, reemplázala por la configuración de PostgreSQL que está comentada más abajo."""
 # DATABASES = {
 #  'default': {
 #       'ENGINE': 'django.db.backends.mysql',
@@ -132,6 +130,7 @@ WSGI_APPLICATION = 'API.wsgi.application'
 # }
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 
+"""Configuración para PostgreSQL. Asegúrate de tener psycopg2 instalado y de que tu base de datos PostgreSQL esté configurada correctamente."""
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -147,22 +146,20 @@ DATABASES = {
     }
 }
 
+"""Configuración para SQLite. Útil para desarrollo local, pero no recomendado para producción. Si quieres usar SQLite, descomenta esta sección y comenta las otras configuraciones de base de datos."""
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.sqlite3',
 #         'NAME': BASE_DIR / 'db.sqlite3',
 #     }
 # }
+
+# CACHES
 CACHES = {
     'default': {
-        # SOLUCIÓN AL ERROR: Usamos FileBasedCache para estabilidad. 
-        # IMPORTANTE: Ya no usamos delete_pattern en views.py, usamos cache.clear().
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        
-        # 🚨 FIX W003: Usar una ruta absoluta basada en BASE_DIR
-        # Esto crea una carpeta 'cache_files' dentro de la raíz de tu proyecto.
+        # Esto crea una carpeta 'cache' dentro de la raíz de tu proyecto.
         'LOCATION': os.path.join(BASE_DIR, 'cache'),
-        
         # Opciones 
         'TIMEOUT': 900, # 15 minutos (900 segundos)
         'OPTIONS': {
@@ -234,6 +231,7 @@ STATICFILES_DIRS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Configuración de REST Framework
 REST_FRAMEWORK = {
      'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',

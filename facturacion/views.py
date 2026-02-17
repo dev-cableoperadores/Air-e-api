@@ -1,11 +1,10 @@
 from .models import *
 from .serializers import *
-# Create your views here.
 from rest_framework import generics, filters
 from rest_framework.response import Response
 import django_filters
 from django_filters.rest_framework import DjangoFilterBackend
-from cableoperadores.views import CustomLimitOffsetPagination
+from API.constants import CustomLimitOffsetPagination
 from API.permissions import IsGroupMemberForWriteAndDelete
 from django.core.cache import cache
 
@@ -42,7 +41,7 @@ class FacturaFilter(django_filters.FilterSet):
         model = Facturacion
         fields = ['estado', 'cableoperador', 'esta_vencida']
         
-# --- FACTURAS ---
+# Vistas para listar y crear facturas, con soporte para filtros, búsqueda, ordenamiento y caché.
 class FacturaListCreateView(generics.ListCreateAPIView):
     serializer_class = FacturaSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
@@ -51,11 +50,13 @@ class FacturaListCreateView(generics.ListCreateAPIView):
     ordering_fields = ['Fecha_facturacion', 'Mes_uso', 'estado']
     pagination_class = CustomLimitOffsetPagination
     permission_classes = [IsGroupMemberForWriteAndDelete]
+
     def get_queryset(self):
         """
         Sobrescribe el queryset para filtrar por cableoperador si se provee el parámetro.
         """
         return Facturacion.objects.all().order_by('-Fecha_facturacion')
+    
     def get_cache_key(self, request):
         """Genera una clave de caché única basada en parámetros de paginación, búsqueda y filtros"""
         limit = request.query_params.get('tamaño', 50)
@@ -67,7 +68,7 @@ class FacturaListCreateView(generics.ListCreateAPIView):
         ordering = request.query_params.get('ordering', '')
         return f"{FACTURAS_LIST_CACHE_KEY}:limit={limit}:offset={offset}:search={search}:estado={estado}:cableoperador={cableoperador}:ordering={ordering}:esta_vencida={esta_vencida}"
     
-    # 🚨 NUEVO: Sobrescribimos el método 'list' para manejar la caché manualmente
+    # Sobrescribimos el método 'list' para manejar la caché manualmente
     def list(self, request, *args, **kwargs):
         # 1. Generar una clave de caché única basada en los parámetros
         cache_key = self.get_cache_key(request)
@@ -96,11 +97,13 @@ class FacturaListCreateView(generics.ListCreateAPIView):
         # ¡CORRECTO! Esta llamada es la que borra la caché.
         invalidate_list_cache(FACTURAS_LIST_CACHE_KEY)
         return instance
+
+# Vistas para obtener, actualizar y eliminar facturas por ID
 class FacturaDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Facturacion.objects.all()
     serializer_class = FacturaSerializer
 
-# --- REGISTROS DE PAGO ---
+# Vistas para listar y crear registros de pago, con soporte para filtros, búsqueda, ordenamiento y caché.
 class RegistroPagoListCreateView(generics.ListCreateAPIView):
     queryset = registro_pago.objects.all()
     serializer_class = RegistroPagoSerializer
@@ -109,11 +112,13 @@ class RegistroPagoListCreateView(generics.ListCreateAPIView):
     ordering_fields = ['fecha_pago']
     permission_classes = [IsGroupMemberForWriteAndDelete]
 
+# Vistas para obtener, actualizar y eliminar registros de pago por ID
 class RegistroPagoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = registro_pago.objects.all()
     serializer_class = RegistroPagoSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
     
+# Vistas para listar y crear acuerdos de pago, con soporte para filtros, búsqueda, ordenamiento y caché.
 class AcuerdoPagoListCreateView(generics.ListCreateAPIView):
     queryset = Acuerdo_pago.objects.all()
     serializer_class = AcuerdoPagoSerializers
@@ -122,11 +127,13 @@ class AcuerdoPagoListCreateView(generics.ListCreateAPIView):
     ordering_fields = ['fecha_acuerdo']
     permission_classes = [IsGroupMemberForWriteAndDelete]
 
+# Vistas para obtener, actualizar y eliminar acuerdos de pago por ID
 class AcuerdoPagoDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Acuerdo_pago.objects.all()
     serializer_class = AcuerdoPagoSerializers
     permission_classes = [IsGroupMemberForWriteAndDelete]
     
+    # 🚨 Invalidar caché al actualizar un AcuerdoPago
     def perform_destroy(self, instance):
         factura = Facturacion.objects.get(pk=instance.facturacion.pk)
         factura.acuerdo_pago = False

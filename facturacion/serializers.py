@@ -5,10 +5,13 @@ from django.db.models import Sum
 from decimal import Decimal, ROUND_HALF_UP
 from django.utils import timezone
 
+# Serializer para registro de pagos relacionados con la facturación
 class RegistroPagoSerializer(serializers.ModelSerializer):
     class Meta:
         model = registro_pago
         fields = '__all__'
+
+# Serializer para la factura, incluyendo campos calculados para el monto pagado, monto pendiente, estado y vencimiento.
 class FacturaSerializer(serializers.ModelSerializer):
     # Campo que calcula la suma de pagos (solo lectura)
     monto_pagado = serializers.SerializerMethodField()
@@ -32,6 +35,7 @@ class FacturaSerializer(serializers.ModelSerializer):
         model = Facturacion
         fields = '__all__'
 
+    # Calcular el monto pagado
     def get_monto_pagado(self, obj):
         total = obj.pagos.aggregate(Sum('monto_pagado'))['monto_pagado__sum'] or Decimal('0.00')
         # Asegurar Decimal si viene como float
@@ -39,6 +43,7 @@ class FacturaSerializer(serializers.ModelSerializer):
             total = Decimal(str(total))
         return float(round(total, 2))
 
+    # Calcular el monto pendiente
     def get_monto_pendiente(self, obj):
         total_pagos = obj.pagos.aggregate(Sum('monto_pagado'))['monto_pagado__sum'] or Decimal('0.00')
         if isinstance(total_pagos, float):
@@ -48,6 +53,8 @@ class FacturaSerializer(serializers.ModelSerializer):
         valor_facturado_dec = Decimal(str(valor_facturado)) if valor_facturado is not None else Decimal('0.00')
         pendiente = valor_facturado_dec - total_pagos
         return float(round(pendiente, 2))
+
+    # Calcular el estado de la factura
     def get_estado(self, obj):
         # 1. Aseguramos que ambos sean floats con el mismo redondeo
         monto_pagado = Decimal(str(self.get_monto_pagado(obj))).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
@@ -80,6 +87,8 @@ class FacturaSerializer(serializers.ModelSerializer):
             print(f"Factura {obj.Num_factura} actualizada a {nuevo_estado}")
         
         return nuevo_estado # Retornamos el nuevo estado directamente  # Retorna el estado original si no coincide con ninguna condición
+    
+    # Calcular si la factura está vencida
     def get_esta_vencida(self, obj):
         fecha_actual = timezone.now().date()
         
@@ -95,6 +104,8 @@ class FacturaSerializer(serializers.ModelSerializer):
             print(f'Factura {obj} actualizada: {obj.esta_vencida}')
 
         return obj.esta_vencida
+
+# Serializer para acuerdos de pago relacionados con la facturación
 class AcuerdoPagoSerializers(serializers.ModelSerializer):
     class Meta:
         model = Acuerdo_pago

@@ -1,33 +1,25 @@
 # importaciones de rest_framework
-from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated 
 from rest_framework.response import Response
 from rest_framework import generics, filters, serializers
-from rest_framework.pagination import LimitOffsetPagination
-# permisos personalizados
+
 from API.permissions import IsGroupMemberForWriteAndDelete
+from API.constants import CustomLimitOffsetPagination
 # importaciones de modelos y serializadores
 from .models import *
 from .serializers import *
+
 # Importaciones para Caching
 from django.core.cache import cache # ¡IMPORTANTE para invalidar el caché!
-
 # Tiempo de caché: 15 minutos (900 segundos)
 CACHE_TTL = 60 * 15
 # Claves de caché (necesarias para invalidación)
 CABLEOPERADORES_LIST_CACHE_KEY = 'cableoperadores_list_cache' 
-
 def invalidate_list_cache(key_prefix):
     cache.clear() # Intenta eliminar la clave base si existe
 
-# Paginación personalizada
-class CustomLimitOffsetPagination(LimitOffsetPagination):
-    default_limit = 50 # Por defecto 5 elementos por página (cambiado de 20)
-    #max_limit = 50     # Límite máximo que el cliente puede solicitar
-    limit_query_param = 'tamaño' # Cambia el nombre del parámetro de consulta (ej. ?offset=0&tamaño=15)
-    offset_query_param = 'desplazamiento'
 
-# Vistas para Cableoperadores
+# Vistas para Listar y Crear Cableoperadores
 class CableoperadoresList(generics.ListCreateAPIView):
     # Devolver por defecto ordenado alfabéticamente por nombre_largo
     queryset = Cableoperadores.objects.all().order_by('nombre_largo')
@@ -52,7 +44,7 @@ class CableoperadoresList(generics.ListCreateAPIView):
         search = request.query_params.get('search', '')
         return f"{CABLEOPERADORES_LIST_CACHE_KEY}:limit={limit}:offset={offset}:search={search}"
     
-    # 🚨 NUEVO: Sobrescribimos el método 'list' para manejar la caché manualmente
+    # Sobrescribimos el método 'list' para manejar la caché manualmente
     def list(self, request, *args, **kwargs):
         # 1. Generar una clave de caché única basada en los parámetros
         cache_key = self.get_cache_key(request)
@@ -82,6 +74,7 @@ class CableoperadoresList(generics.ListCreateAPIView):
         invalidate_list_cache(CABLEOPERADORES_LIST_CACHE_KEY)
         return instance
 
+# Vistas para Obtener, Actualizar y Eliminar Cableoperadores por ID
 class CableoperadoresDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Cableoperadores.objects.all()
     serializer_class = CableoperadoresSerializer
@@ -90,7 +83,7 @@ class CableoperadoresDetail(generics.RetrieveUpdateDestroyAPIView):
     # 🚨 Invalidar caché al actualizar un Cableoperador
     def perform_update(self, serializer):
         instance = serializer.save()
-        # ¡CORRECTO! Esta llamada es la que borra la caché.
+        # Esta llamada es la que borra la caché.
         invalidate_list_cache(CABLEOPERADORES_LIST_CACHE_KEY)
 
     # 🚨 Invalidar caché al eliminar un Cableoperador
@@ -99,12 +92,14 @@ class CableoperadoresDetail(generics.RetrieveUpdateDestroyAPIView):
         # ¡CORRECTO! Esta llamada es la que borra la caché.
         invalidate_list_cache(CABLEOPERADORES_LIST_CACHE_KEY)
 
+# Vistas para Listar y Crear Notificaciones
 class NotificacionList(generics.ListCreateAPIView):
     queryset = Notificacion.objects.all()
     serializer_class = NotificacionSerializer
     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
     search_fields = ['cableoperador__nombre']
 
+# Vista para listar notificaciones de un cableoperador específico y crear nuevas notificaciones vinculadas a ese cableoperador
 class NotificacionListByCableoperador(generics.ListCreateAPIView):
     serializer_class = NotificacionSerializer
     pagination_class = CustomLimitOffsetPagination

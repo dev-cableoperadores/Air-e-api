@@ -1,25 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
-from API.constants import *
+from API.constants import DEPARTAMENTOS_COLOMBIA, MUNICIPIOS_COLOMBIA, PAISES, ESTADOS_CONTRATO, Rliquidacion, TIPO_NOTIFICACION
 # Create your models here.
-Rliquidacion = [
-    ('Calendarios', 'Calendarios'),
-    ('Habiles', 'Habiles'),
-]
-ESTADOS_CONTRATO = [
-    ('Contratado' , 'Contratado'),
-    ('Finalizado' , 'Finalizado'),
-    ('En_Renovacion' , 'En Renovacion'),
-    ('Renovacion_firma_prst' , 'En Renovacion - Firma PRST'),
-    ('Renovacion_firma_air_e' , 'En Renovacion - Firma AIR-E'),
-    ('nuevo_firma_prst' , 'Nuevo - Firma PRST'),
-    ('nuevo_firma_air_e' , 'Nuevo - Firma AIR-E'),
-    ('En_Gestion' , 'En Gestion'),
-    ('Sin_usos' , 'Sin Usos'),
-]
-
-
-
 class Cableoperadores(models.Model):
     nombre = models.CharField(max_length=100, unique=True, verbose_name='Nombre (Obligatorio)')
     nombre_largo = models.CharField(max_length=255, null=True, blank=True, verbose_name='Nombre Largo')
@@ -46,13 +28,7 @@ class Cableoperadores(models.Model):
         db_table = "cableoperadores"
     def __str__(self):
         return self.nombre
-    
-TIPO_NOTIFICACION = [
-    ('cobro_multa', 'Cobro de Multa'),
-    ('suspension_nuevos_accesos', 'Suspensión de Nuevos Accesos'),
-    ('cobro_prejuridico', 'Cobro Prejurídico'),
-    ('incumplimiento_pago_factura', 'Incumplimiento de Pago de Factura'),
-]
+
 class Notificacion(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE)
     tipo_notificacion = models.CharField(max_length=100, choices=TIPO_NOTIFICACION, default='cobro_multa')

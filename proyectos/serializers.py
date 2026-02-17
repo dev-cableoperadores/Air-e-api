@@ -6,12 +6,12 @@ from inspectores.serializers import InspectoresSerializer
 from cableoperadores.models import Cableoperadores
 from datetime import datetime, date, timedelta
 
+# Serializadores de los modelos de usos internos de Proyectos
 class CajaEmpalmeSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = Caja_empalme
 		fields = '__all__'
 		read_only_fields = ['proyecto']
-
 
 class CableSerializer(serializers.ModelSerializer):
 	class Meta:
@@ -19,13 +19,11 @@ class CableSerializer(serializers.ModelSerializer):
 		fields = '__all__'
 		read_only_fields = ['proyecto']
 
-
 class ReservaSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = Reserva
 		fields = '__all__'
 		read_only_fields = ['proyecto']
-
 
 class NapSerializer(serializers.ModelSerializer):
 	class Meta:
@@ -33,13 +31,12 @@ class NapSerializer(serializers.ModelSerializer):
 		fields = '__all__'
 		read_only_fields = ['proyecto']
 
-
 class AlturaInicialPosteSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = AlturaInicialPoste
 		fields = ['tipo8','tipo9','tipo10','tipo11','tipo12','tipo14','tipo16']
 
-
+# Serializador principal de Proyectos, con lógica personalizada para creación y actualización
 class IngresoProyectoSerializer(serializers.ModelSerializer):
 	# Representación completa de cableoperador y permitir enviar solo el id
 	cableoperador = CableoperadoresSerializer(read_only=True)
@@ -65,6 +62,7 @@ class IngresoProyectoSerializer(serializers.ModelSerializer):
 		          'fecha_radicacion_prst', 'fecha_revision_doc', 'fecha_entrega_coordinador','estado_ingreso',
 		           'observaciones', 'altura_inicial_poste', 'altura_inicial_poste_input']
 
+	# Lógica personalizada para obtener o crear AlturaInicialPoste relacionada
 	def get_altura_inicial_poste(self, obj):
 		"""Lectura: retorna objeto con datos o crea si no existe"""
 		try:
@@ -94,6 +92,7 @@ class IngresoProyectoSerializer(serializers.ModelSerializer):
 			'tipo16': alp.tipo16,
 		}
 
+	# Lógica personalizada para creación y actualización del proyecto, incluyendo la generación de OT_AIRE y el estado de ingreso
 	def create(self, validated_data):
 		altura_data = validated_data.pop('altura_inicial_poste', None)
 
@@ -139,9 +138,7 @@ class IngresoProyectoSerializer(serializers.ModelSerializer):
 			# Asignar el valor generado a los datos validados para que se guarde
 			validated_data['OT_AIRE'] = f"{nombre}_{prefix}_{mes}.{year}_{conteo}"
 		# --- FIN GENERACIÓN OT_AIRE ---
-		# --- 2 Creación del IngresoProyecto ---
-		
-
+		# Crear el proyecto y el registro relacionado de AlturaInicialPoste dentro de una transacción atómica para garantizar la integridad de los datos
 		with transaction.atomic():
 			ingreso = IngresoProyecto.objects.create(**validated_data)
 			# Usar get_or_create para evitar IntegrityError si ya existe
@@ -154,7 +151,8 @@ class IngresoProyectoSerializer(serializers.ModelSerializer):
 				# Crear registro por defecto si no se envían datos
 				AlturaInicialPoste.objects.get_or_create(proyecto=ingreso)
 		return ingreso
-
+	
+	# Lógica personalizada para actualización del proyecto, incluyendo la actualización del estado de ingreso y la gestión de AlturaInicialPoste
 	def update(self, instance, validated_data):
 		altura_data = validated_data.pop('altura_inicial_poste', None)
 
@@ -194,12 +192,13 @@ class IngresoProyectoSerializer(serializers.ModelSerializer):
 
 		return instance
 
+# Serializador para la altura final del poste
 class AlturaFinalPosteSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = AlturaFinalPoste
 		fields = ['tipo8','tipo9','tipo10','tipo11','tipo12','tipo14','tipo16']
 
-##################
+
 class ProyectosSerializer(serializers.ModelSerializer):
 	datos_ingreso = IngresoProyectoSerializer(read_only=True)
 	datos_ingreso_id = serializers.PrimaryKeyRelatedField(
@@ -388,8 +387,11 @@ class ProyectosSerializer(serializers.ModelSerializer):
 					'fecha_analisis_inspeccion': 'La fecha de análisis no puede ser anterior a la fecha de inspección.'
 				})
 		return data
-#-
+
+
+
 from inspectores.serializers import *
+# Serializadores para los modelos relacionados con ProyectosInspeccion
 class ProyectosInspectorSerializer(serializers.ModelSerializer): 
 	kmzimport = KMZImportSerializer(read_only=True)
 	kmzimport_id = serializers.PrimaryKeyRelatedField(
@@ -408,6 +410,7 @@ class ProyectosInspectorSerializer(serializers.ModelSerializer):
 		model = ProyectosInspeccion
 		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id', 'inspeccionado'] 
 
+# Serializadores para los modelos relacionados con InventarioGeneral
 class InventarioGeneralSerializer(serializers.ModelSerializer):
 	proyecto = ProyectosInspectorSerializer(read_only=True)
 	proyecto_id = serializers.PrimaryKeyRelatedField(queryset=ProyectosInspeccion.objects.all(), write_only=True, source='proyecto')
@@ -417,11 +420,13 @@ class InventarioGeneralSerializer(serializers.ModelSerializer):
 		model = InventarioGeneral
 		fields = ['id', 'proyecto', 'proyecto_id', 'brigada_responsable', 'brigada_responsable_id', 'fecha', 'numero_poste_en_plano', 'coordenada', 'elementos_existentes', 'tipo_poste', 'material', 'altura', 'cantidad_prst', 'observaciones', 'rf1', 'rf2', 'rf3']
 
+# Serializadores para los modelos relacionados con InventarioGeneral pero con campos limitados
 class InventarioGeneralSimpleSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = InventarioGeneral
 		fields = ['id', 'proyecto', 'fecha', 'numero_poste_en_plano']
 
+# Serializadores para los modelos relacionados con PrstsInspeccionados
 class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
 	inventario = InventarioGeneralSimpleSerializer(read_only=True)
 	inventario_id = serializers.PrimaryKeyRelatedField(queryset=InventarioGeneral.objects.all(), write_only=True, source='inventario')

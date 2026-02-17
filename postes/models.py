@@ -1,50 +1,8 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
+from API.constants import MATERIALES_POSTE, TIPO_POSTE, DEPARTAMENTOS, FUENTE_USOS, TIPO_COORDENADA, TIPO_ELEMENTO
+
 # Create your models here.
-
-MATERIALES_POSTE = [
-    ('Madera', 'Madera'),
-    ('Concreto', 'Concreto'),
-    ('Metalico', 'Metálico'),
-    ('Prefabricado', 'Prefabricado'),
-    ('Fibra', 'Fibra'),
-]
-TIPO_POSTE = [
-    ('BT', 'BT'),
-    ('MT', 'MT'),
-    ('MT-BT', 'MT-BT'),
-    ('torre_str', 'Torre STR'),
-    ('sin_identificar', 'Sin Identificar'),
-]
-
-DEPARTAMENTOS = [
-    ('atlantico', 'ATLANTICO'),
-    ('magdalena', 'MAGDALENA'),
-    ('la_guajira', 'LA GUAJIRA'),
-]
-FUENTE_USOS = [
-    ('Contrato', 'Contrato'),
-    ('Legalizacion', 'Legalizacion'),
-    ('Viabilidad', 'Viabilidad'),
-]
-TIPO_COORDENADA = [
-    ('Real', 'Real'),
-    ('Ficticio', 'Ficticio'),
-]
-TIPO_ELEMENTO = [
-    ('Cable', 'Cable'),
-    ('Caja_empalme', 'Caja empalme'),
-    ('Nap', 'NAP'),
-    ('Reserva', 'Reserva'),
-    ('Cruce_americano', 'Cruce americano'),
-    ('Gabinete', 'Gabinete'),
-    ('Fuentes', 'Fuentes'),
-    ('Antena', 'Antena'),
-    ('Antena_bts', 'Antena BTS'),
-    ('Bajante', 'Bajante'),
-    ('brazo_extensor', 'Brazo extensor'),
-]
-
 class Postes(models.Model):
     object_id = models.IntegerField()
     shape = models.CharField(max_length=255)

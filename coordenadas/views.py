@@ -1,6 +1,4 @@
-from django.shortcuts import render
-# Importa tu modelo donde guardas el JSON
-# from .models import TuModelo 
+# Vistas para exportar datos a Excel usando Pandas
 
 import pandas as pd
 from io import BytesIO
@@ -30,18 +28,6 @@ class ExportarGPSExcelView(APIView):
             # Usamos el serializador para obtener los datos ya filtrados por tu lógica de 'to_representation'
             serializer = KMZImportSerializer(objeto)
             datos_json = serializer.data.get('features', [])
-            
-            # Mock de datos para que el archivo sea funcional de inmediato
-            # datos_json = [
-            #     {
-            #         "id": 1117,
-            #         "feature_type": "point",
-            #         "name": "1",
-            #         "description": "",
-            #         "points": [{"latitude": 11.24, "longitude": -74.20, "altitude": 0.0}],
-            #         "created_at": "2026-02-05T15:12:39Z"
-            #     }
-            # ]
             
             # 2. Procesar los datos (Aplanado manual limpio)
             filas = []
@@ -93,13 +79,13 @@ class ExportarGPSExcelView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
             
-# Create your views here.
+# Vistas para exportar datos de inventarios por pk de proyecto
 class ExportarInventarioGeneralExcel(APIView):
     def get(self, request, pk):
         # NOTA: Ahora 'pk' se asume que es el ID del PROYECTO, no del inventario individual
         try:
             # 1. Buscamos todos los registros de inventario de ese proyecto
-            # CAMBIO IMPORTANTE: Usamos .filter() en lugar de get_object_or_404
+            # Usamos .filter() en lugar de get_object_or_404
             inventarios = InventarioGeneral.objects.filter(proyecto_id=pk)
             proyecto = ProyectosInspeccion.objects.filter(pk=pk).first()
             nombre_proyecto = proyecto.nombre
@@ -179,7 +165,7 @@ class ExportarInventarioGeneralExcel(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-
+# Vista para exportar inventarios de hoy por proyecto
 class ExportarInventarioHoyExcel(APIView):
     def get(self, request, pk):
         # NOTA: Ahora 'pk' se asume que es el ID del PROYECTO, no del inventario individual
@@ -269,7 +255,7 @@ class ExportarInventarioHoyExcel(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-
+# Vista para exportar inventarios de hoy de TODOS LOS PROYECTOS
 class ExportarInventarioHoyTodosExcel(APIView):
     def get(self, request):
         # NOTA: Exporta TODOS los inventarios de HOY, sin importar el proyecto

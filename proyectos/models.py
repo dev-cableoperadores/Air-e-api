@@ -1,55 +1,19 @@
 from django.db import models
 from cableoperadores.models import Cableoperadores
 from inspectores.models import Inspectores
-# Create your models here.
+from API.constants import DEPARTAMENTOS, ESTADO, ESTADO_INICIAL, ELEMENTOS_EXISTENTES, CHOICE_TIPO_POSTE, MATERRIAL, ALTURA, INGRESO
+
 # Tipo de ingreso del proyecto
 class AlturaInicialPoste(models.Model):
-    proyecto = models.OneToOneField(
-        'IngresoProyecto',
-        on_delete=models.CASCADE,
-        primary_key=True,
-        verbose_name="Proyecto"
-    )  # , related_name="altura_inicial_poste")
-    tipo8 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 8", default=0
-    )
-    tipo9 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 9", default=0
-    )
-    tipo10 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 10", default=0
-    )
-    tipo11 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 11", default=0
-    )
-    tipo12 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 12", default=0
-    )
-    tipo14 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 14", default=0
-    )
-    tipo16 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 16", default=0
-    )
-INGRESO = [
-    ('Viabilidad', 'Viabilidad'),
-    ('Desmonte', 'Desmonte'),
-    ('Legalizacion', 'Legalizacion'),
-]
-ESTADO = [
-        ('En_proceso', 'En proceso'),
-        ('cancelado', 'Cancelado'),
-        ('rechazado_GD', 'Rechazado GD'),
-        ('incluir_contrato', 'Incluir en Contrato'),
-        ('negado', 'Negado'),
-        ('aprobado', 'Aprobado'),
-]
-# Choices para departamentos
-DEPARTAMENTOS = [
-    ('atlantico', 'Atlantico'),
-    ('magdalena', 'Magdalena'),
-    ('la_guajira', 'La Guajira'),
-]
+    proyecto = models.OneToOneField('IngresoProyecto', on_delete=models.CASCADE, primary_key=True, verbose_name="Proyecto")  # , related_name="altura_inicial_poste")
+    tipo8 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 8", default=0)
+    tipo9 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 9", default=0)
+    tipo10 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 10", default=0)
+    tipo11 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 11", default=0)
+    tipo12 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 12", default=0)
+    tipo14 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 14", default=0)
+    tipo16 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 16", default=0)
+
 class IngresoProyecto(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.CASCADE,verbose_name="Cableoperador")
     OT_PRST = models.CharField(max_length=100, verbose_name="OT PRST", null=True, blank=True)
@@ -82,13 +46,7 @@ class IngresoProyecto(models.Model):
     
 class Cable(models.Model):
     # La clave OneToOneField asegura que solo haya un registro de Cable por Contrato
-    proyecto = models.OneToOneField(
-        'Proyectos', # Apunta al modelo Proyectos
-        on_delete=models.CASCADE, 
-        primary_key=True,
-        to_field='datos_ingreso',
-        verbose_name="Proyecto Asociado"
-    )
+    proyecto = models.OneToOneField('Proyectos', on_delete=models.CASCADE, primary_key=True, to_field='datos_ingreso', verbose_name="Proyecto Asociado")
     tipo8 = models.PositiveIntegerField(verbose_name="8 metros", default=0)
     tipo10 = models.PositiveIntegerField(verbose_name="10 metros", default=0)
     tipo12 = models.PositiveIntegerField(verbose_name="12 metros", default=0)
@@ -102,13 +60,7 @@ class Cable(models.Model):
         return f"Cables de Proyecto {self.proyecto.datos_ingreso.nombre}"
 
 class Caja_empalme(models.Model):
-    proyecto = models.OneToOneField(
-        'Proyectos', 
-        on_delete=models.CASCADE, 
-        primary_key=True, 
-        to_field='datos_ingreso',
-        verbose_name="Proyecto Asociado"
-    )
+    proyecto = models.OneToOneField('Proyectos', on_delete=models.CASCADE, primary_key=True, to_field='datos_ingreso', verbose_name="Proyecto Asociado")
     tipo8 = models.PositiveIntegerField(verbose_name="8 metros", default=0)
     tipo10 = models.PositiveIntegerField(verbose_name="10 metros", default=0)
     tipo12 = models.PositiveIntegerField(verbose_name="12 metros", default=0)
@@ -122,13 +74,7 @@ class Caja_empalme(models.Model):
         return f"Cajas de Proyecto {self.proyecto.datos_ingreso.nombre}"
 
 class Reserva(models.Model):
-    proyecto = models.OneToOneField(
-        'Proyectos', 
-        on_delete=models.CASCADE, 
-        primary_key=True, 
-        to_field='datos_ingreso',
-        verbose_name="Proyecto Asociado"
-    )
+    proyecto = models.OneToOneField('Proyectos', on_delete=models.CASCADE, primary_key=True, to_field='datos_ingreso', verbose_name="Proyecto Asociado")
     tipo8 = models.PositiveIntegerField(verbose_name="8 metros", default=0)
     tipo10 = models.PositiveIntegerField(verbose_name="10 metros", default=0)
     tipo12 = models.PositiveIntegerField(verbose_name="12 metros", default=0)
@@ -143,13 +89,7 @@ class Reserva(models.Model):
         return f"Reservas de Proyecto {self.proyecto.datos_ingreso.nombre}"
 
 class Nap(models.Model):
-    proyecto = models.OneToOneField(
-        'Proyectos', 
-        on_delete=models.CASCADE, 
-        primary_key=True, 
-        to_field='datos_ingreso',
-        verbose_name="Proyecto Asociado"
-    )
+    proyecto = models.OneToOneField('Proyectos', on_delete=models.CASCADE, primary_key=True, to_field='datos_ingreso',verbose_name="Proyecto Asociado")
     tipo8 = models.PositiveIntegerField(verbose_name="8 metros", default=0)
     tipo10 = models.PositiveIntegerField(verbose_name="10 metros", default=0)
     tipo12 = models.PositiveIntegerField(verbose_name="12 metros", default=0)
@@ -161,37 +101,14 @@ class Nap(models.Model):
         db_table = "Naps_proyectos"
 
 class AlturaFinalPoste(models.Model):
-    proyecto = models.OneToOneField(
-        'Proyectos',
-        on_delete=models.CASCADE,
-        primary_key=True,
-        verbose_name="Proyecto"
-    )  # , related_name="altura_inicial_poste")
-    tipo8 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 8", default=0
-    )
-    tipo9 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 9", default=0
-    )
-    tipo10 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 10", default=0
-    )
-    tipo11 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 11", default=0
-    )
-    tipo12 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 12", default=0
-     )
-    tipo14 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 14", default=0
-    )
-    tipo16 = models.IntegerField(
-        verbose_name="Ingrese cantidad de Poste de Altura 16", default=0
-    )
-ESTADO_INICIAL = [
-    ('gestionar_escritorio','Gestionar desde Escritorio'),
-    ('gestionar_sitio','Gestionar in Sitio'),
-]
+    proyecto = models.OneToOneField('Proyectos', on_delete=models.CASCADE, primary_key=True, verbose_name="Proyecto")  # , related_name="altura_inicial_poste")
+    tipo8 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 8", default=0)
+    tipo9 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 9", default=0)
+    tipo10 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 10", default=0)
+    tipo11 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 11", default=0)
+    tipo12 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 12", default=0)
+    tipo14 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 14", default=0)
+    tipo16 = models.IntegerField(verbose_name="Ingrese cantidad de Poste de Altura 16", default=0)
 
 class Proyectos(models.Model):
     datos_ingreso = models.OneToOneField(IngresoProyecto, on_delete=models.CASCADE, to_field='OT_AIRE', db_column='datos_ingreso_id', primary_key=True)
@@ -214,8 +131,9 @@ class Proyectos(models.Model):
     def __str__(self):
         return f"Proyecto {self.datos_ingreso.OT_AIRE}"
     
+
 from inspectores.models import KMZImport
-    
+# Modelo para registrar los proyectos de inspección, con su información general, asignación de brigadas y estado de inspección  
 class ProyectosInspeccion(models.Model):
     nombre = models.CharField(max_length=100)
     kmzimport = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
@@ -228,39 +146,6 @@ class ProyectosInspeccion(models.Model):
     def __str__(self):
         return self.nombre
     
-
-
-# choices para el tipo de poste
-CHOICE_TIPO_POSTE = [
-    ('BT', 'BT'),
-    ('MT', 'MT'),
-    ('MT-BT', 'MT-BT'),
-    ('Torre STR', 'Torre STR'),
-    ('Sin identificar', 'Sin identificar'),
-]
-ELEMENTOS_EXISTENTES = [
-    ('Cortacircuitos/Seccionador', 'Cortacircuitos/Seccionador'),
-    ('Transformador de distribucion', 'Transformador de distribución'),
-    ('Interruptor de Potencia', 'Interruptor de Potencia'),
-    ('Reconectador', 'Reconectador'),
-]
-MATERRIAL = [
-    ('Concreto', 'Concreto'),
-    ('Madera', 'Madera'),
-    ('Metalico', 'Metálico'),
-    ('Fibra', 'Fibra'),
-]
-ALTURA = [
-    (8, '8'),
-    (9, '9'),
-    (10, '10'),
-    (11, '11'),
-    (12, '12'),
-    (14, '14'),
-    (16, '16'),
-    (18, '18'),
-    (25, '25'),
-]
 # inventario para registrar los postes y elementos inspeccionados del proyecto
 class InventarioGeneral(models.Model):
     proyecto = models.ForeignKey(ProyectosInspeccion, on_delete=models.CASCADE)

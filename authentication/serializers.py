@@ -3,6 +3,9 @@ from django.contrib.auth.models import User
 from rest_framework.validators import UniqueValidator
 from django.contrib.auth.password_validation import validate_password
 from inspectores.models import Inspectores
+from django.contrib.auth import get_user_model
+
+# Serializer para registrar un nuevo usuario, incluyendo validación de contraseña y verificación de correo electrónico único
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(
         required=True,
@@ -38,10 +41,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.set_password(validated_data['password'])
         user.save()
         return user
-from django.contrib.auth import get_user_model
 
+# Serializer para el modelo User, incluyendo un campo adicional para verificar si el usuario es un inspector
 User = get_user_model()
-
 class UserSerializer(serializers.ModelSerializer):
     # Campo que valida si esta vinculado al modelo Inspectores
     is_inspector = serializers.SerializerMethodField(read_only=True)

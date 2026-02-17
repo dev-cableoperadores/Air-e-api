@@ -1,12 +1,15 @@
 from rest_framework import serializers
 from .models import *
 from cableoperadores.serializers import *
+
+# Serializer para el modelo inspector
 class InspectoresSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     class Meta:
         model = Inspectores
         fields = '__all__'
         
+# Serializadores para los modelos relacionados con la importación de archivos KMZ, incluyendo GeoFeature y GeoPoint.
 class GeoPointSerializer(serializers.ModelSerializer):
     class Meta:
         model = GeoPoint

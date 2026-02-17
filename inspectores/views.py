@@ -6,15 +6,20 @@ from rest_framework.response import Response
 from django.db import transaction
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
+
+# Vistas para listar y crear inspectores
 class InspectoresView(generics.ListCreateAPIView):
     queryset = Inspectores.objects.all()
     serializer_class = InspectoresSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
+
+# Vistas para obtener, actualizar y eliminar un inspector por ID
 class SingleInspectoresView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Inspectores.objects.all()
     serializer_class = InspectoresSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
     
+# Vistas para manejar la importación de archivos KMZ, incluyendo listar y crear
 class KMZImportListCreateView(generics.ListCreateAPIView):
     """
     Vista para listar importaciones y procesar la subida de nuevos datos KMZ.
@@ -36,7 +41,7 @@ class KMZImportListCreateView(generics.ListCreateAPIView):
                 {'error': 'Faltan datos requeridos: filename o features'},
                 status=status.HTTP_400_BAD_REQUEST
             )
-
+        # Aquí podríamos agregar validaciones adicionales sobre el formato de los features, tipos, etc. Si algo no es correcto, podemos devolver un error 400 con detalles.
         try:
             with transaction.atomic():
                 # 1. Crear el registro principal
@@ -114,6 +119,7 @@ class KMZImportDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = KMZImportSerializer
     permission_classes = [IsAuthenticated] # O IsGroupMemberForWriteAndDelete si prefieres
 
+# kmzimport no han sido vinculados a proyectos de inspección
 class KMZImportNOVinculados(generics.ListCreateAPIView):
     queryset = KMZImport.objects.all().order_by('-uploaded_at').filter(proyectosinspeccion__isnull=True)
     serializer_class = KMZImportSerializer

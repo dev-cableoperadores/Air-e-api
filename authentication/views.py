@@ -1,6 +1,9 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
-from .serializers import RegisterSerializer
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from .serializers import RegisterSerializer , UserSerializer
 from django.contrib.auth.models import User
 
 class RegisterView(generics.CreateAPIView):
@@ -8,13 +11,7 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = (AllowAny,)
     serializer_class = RegisterSerializer
 
-# En tu archivo views.py
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from .serializers import UserSerializer # Importa el serializador que creaste
-
+# Vista para obtener el perfil del usuario autenticado
 class UserProfileView(APIView):
     # Esto asegura que solo se procesarán peticiones con un token JWT válido.
     permission_classes = [IsAuthenticated] 

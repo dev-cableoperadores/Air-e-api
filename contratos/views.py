@@ -1,4 +1,4 @@
-from .models import Contratos, Nap
+from .models import Contratos
 from .serializers import *
 from rest_framework import generics, filters
 from rest_framework.response import Response
@@ -6,10 +6,10 @@ from API.permissions import IsGroupMemberForWriteAndDelete
 # Importaciones para filtros
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
+from API.constants import CustomLimitOffsetPagination
+
 # Importaciones para Caching
 from django.core.cache import cache
-from cableoperadores.views import CustomLimitOffsetPagination
-
 # Tiempo de caché: 15 minutos (900 segundos)
 CACHE_TTL = 60 * 15
 # Claves de caché
@@ -42,7 +42,7 @@ class ContratoFilter(django_filters.FilterSet):
         model = Contratos
         fields = ['estado_contrato', 'cableoperador']
 
-
+# Vistas para listar y crear contratos, con soporte para filtros, búsqueda, ordenamiento y caché.
 class ContratoViewSet(generics.ListCreateAPIView):
     queryset = Contratos.objects.all().order_by('-inicio_vigencia')
     serializer_class = ContratoSerializer
@@ -93,7 +93,7 @@ class ContratoViewSet(generics.ListCreateAPIView):
             f":search={search}:ordering={ordering}"
             f":estado={estado_contrato}:cableop={cableoperador}"
         )
-
+    # Sobrescribimos el método 'list' para manejar la caché manualmente
     def list(self, request, *args, **kwargs):
         # 1. Generar una clave de caché única
         cache_key = self.get_cache_key(request)
@@ -111,6 +111,7 @@ class ContratoViewSet(generics.ListCreateAPIView):
 
         return response
 
+    # Invalidar caché al crear un nuevo contrato
     def perform_create(self, serializer):
         instance = serializer.save()
         invalidate_list_cache(CONTRATOS_LIST_CACHE_KEY)
@@ -123,6 +124,7 @@ class ContratoViewSet(generics.ListCreateAPIView):
         instance.delete()
         invalidate_list_cache(CONTRATOS_LIST_CACHE_KEY)
 
+# Vistas para obtener, actualizar y eliminar contratos por ID
 class ContratoDetailViewSet(generics.RetrieveUpdateDestroyAPIView):
     queryset = Contratos.objects.all()
     serializer_class = ContratoSerializer

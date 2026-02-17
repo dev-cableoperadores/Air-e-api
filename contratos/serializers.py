@@ -4,14 +4,14 @@ from django.db import transaction
 from cableoperadores.serializers import *
 from cableoperadores.models import Cableoperadores
 from datetime import datetime
-
 from cableoperadores.serializers import CableoperadoresSerializer
+
+# Serializadores de los usos relacionados (Cable, Caja_empalme, Reserva, Nap) con read_only_fields para evitar que el cliente intente asignar la FK 'contrato' directamente.
 class CajaEmpalmeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Caja_empalme
         fields = '__all__'
         read_only_fields = ['contrato']
-
 
 class CableSerializer(serializers.ModelSerializer):
     class Meta:
@@ -19,13 +19,11 @@ class CableSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['contrato']
 
-
 class ReservaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reserva
         fields = '__all__'
         read_only_fields = ['contrato']
-
 
 class NapSerializer(serializers.ModelSerializer):
     class Meta:
@@ -33,17 +31,19 @@ class NapSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['contrato']
 
-
+# Serializador principal para Contratos, incluyendo validaciones personalizadas y lógica de creación/actualización para los modelos relacionados.
 class ContratoSerializer(serializers.ModelSerializer):
+    # Campo adicional para mostrar la descripción legible del estado del contrato
     estado_display = serializers.CharField(source='get_estado_contrato_display', read_only=True)
+    # Campos para los modelos relacionados
     nap = NapSerializer(required=False)
     reserva = ReservaSerializer(required=False)
     caja_empalme = CajaEmpalmeSerializer(required=False)
     cable = CableSerializer(required=False)
+    # Incluir información del cableoperador relacionado (solo lectura, para mostrar datos en la respuesta)
     cableoperador = CableoperadoresSimpleSerializer(read_only=True)
     # Permitir enviar solo el ID del cable-operador al crear/actualizar
-    cableoperador_id = serializers.PrimaryKeyRelatedField(
-        source='cableoperador',
+    cableoperador_id = serializers.PrimaryKeyRelatedField(source='cableoperador',
         queryset=Cableoperadores.objects.all(),
         write_only=True,
         required=False,
@@ -54,6 +54,8 @@ class ContratoSerializer(serializers.ModelSerializer):
         model = Contratos
         fields = '__all__'
         read_only_fields = ['get_estado_contrato_display']
+
+    # Método para calcular el estado actual del contrato basado en las fechas de vigencia
     def get_estado_actual(self, obj):
         fecha_actual = datetime.now().date()
         if obj.fin_vigencia:
@@ -66,6 +68,8 @@ class ContratoSerializer(serializers.ModelSerializer):
             elif obj.inicio_vigencia <= fecha_actual <= obj.fin_vigencia:
                 return 'Vigente'
         return obj.estado_contrato
+    
+    # Lógica personalizada para crear un contrato junto con sus modelos relacionados (Cable, Caja_empalme, Reserva, Nap)
     def create(self, validated_data):
         nap_data = validated_data.pop('nap', None)
         cable_data = validated_data.pop('cable', None)
@@ -101,11 +105,12 @@ class ContratoSerializer(serializers.ModelSerializer):
                 contrato.reserva = reserva_instance
             else:
                 contrato.reserva = Reserva.objects.create(contrato=contrato)
-
+            # Guardar el contrato para asegurar que las relaciones OneToOne se establezcan correctamente
             contrato.save()
 
         return contrato
 
+    # Logica personalizada para actualizar un contrato junto con sus modelos relacionados (Cable, Caja_empalme, Reserva, Nap)
     def update(self, instance, validated_data):
         nap_data = validated_data.pop('nap', None)
         cable_data = validated_data.pop('cable', None)
@@ -168,6 +173,7 @@ class ContratoSerializer(serializers.ModelSerializer):
 
         return instance
 
+    # Validaciones personalizadas para asegurar integridad de datos y reglas de negocio
     def validate(self, data):
         # Validar que la fecha de fin sea posterior a la fecha de inicio
         if data.get('fin_vigencia') and data.get('inicio_vigencia'):
