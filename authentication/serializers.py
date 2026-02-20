@@ -7,15 +7,8 @@ from django.contrib.auth import get_user_model
 
 # Serializer para registrar un nuevo usuario, incluyendo validación de contraseña y verificación de correo electrónico único
 class RegisterSerializer(serializers.ModelSerializer):
-    email = serializers.EmailField(
-        required=True,
-        validators=[UniqueValidator(queryset=User.objects.all())]
-    )
-    password = serializers.CharField(
-        write_only=True,
-        required=True,
-        validators=[validate_password]
-    )
+    email = serializers.EmailField(required=True, validators=[UniqueValidator(queryset=User.objects.all())])
+    password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
 
     class Meta:
@@ -41,16 +34,16 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.set_password(validated_data['password'])
         user.save()
         return user
-
+    
 # Serializer para el modelo User, incluyendo un campo adicional para verificar si el usuario es un inspector
 User = get_user_model()
 class UserSerializer(serializers.ModelSerializer):
     # Campo que valida si esta vinculado al modelo Inspectores
     is_inspector = serializers.SerializerMethodField(read_only=True)
+    groups = serializers.SlugRelatedField(many=True, read_only=True, slug_field= 'name')
     class Meta:
         model = User
-        # Define los campos que quieres enviar al frontend
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'is_inspector', 'is_staff')
+        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'is_inspector', 'is_staff', 'groups')
         
     def get_is_inspector(self, obj):
         return Inspectores.objects.filter(user=obj).exists()
