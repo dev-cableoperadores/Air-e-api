@@ -35,7 +35,7 @@ class GroupSerializer(serializers.ModelSerializer):
         
 # Serializer para el modelo Notificacion
 class NotificacionSerializer(serializers.ModelSerializer):
-    cableoperador = CableoperadoresSerializer(read_only=True)
+    cableoperador = CableoperadoresSimpleSerializer(read_only=True)
     cableoperador_id = serializers.PrimaryKeyRelatedField(queryset=Cableoperadores.objects.all(), write_only=True, source='cableoperador')
     class Meta:
         model = Notificacion
