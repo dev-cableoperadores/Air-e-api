@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'postes',
     'coordenadas',
+    'dashboard',
 ]
 
 MIDDLEWARE = [
@@ -137,7 +138,7 @@ DATABASES = {
         'NAME': os.getenv('DB_NAME_POSTGRES'),       # Carga el nombre de la DB
         'USER': os.getenv('DB_USER_POSTGRES'),       # Carga el usuario
         'PASSWORD': os.getenv('DB_PASSWORD_POSTGRES'), # Carga la contraseña
-        'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
+         'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
         'PORT': os.getenv('DB_PORT_POSTGRES'),       # Carga el puerto
         'OPTIONS': {
            # Supabase generalmente requiere SSL
@@ -145,7 +146,6 @@ DATABASES = {
         },
     }
 }
-
 """Configuración para SQLite. Útil para desarrollo local, pero no recomendado para producción. Si quieres usar SQLite, descomenta esta sección y comenta las otras configuraciones de base de datos."""
 # DATABASES = {
 #     'default': {
