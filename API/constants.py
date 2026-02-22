@@ -112,7 +112,6 @@ ESTADO_CHOICES = [
     ('Acuerdo de pago', 'Acuerdo de pago'),
 ]
 
-# Constantes para la app Contratos
 CLASIFICACION = [
     ('tipo1' , 'tipo1'),
     ('tipo2' , 'tipo2'),
