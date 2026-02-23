@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from API.constants import DEPARTAMENTOS_COLOMBIA, MUNICIPIOS_COLOMBIA, PAISES, ESTADOS_CONTRATO, Rliquidacion, TIPO_NOTIFICACION
+from API.constants import DEPARTAMENTOS_COLOMBIA, MUNICIPIOS_COLOMBIA, PAISES, ESTADOS, Rliquidacion, TIPO_NOTIFICACION
 # Create your models here.
 class Cableoperadores(models.Model):
     nombre = models.CharField(max_length=100, unique=True, verbose_name='Nombre (Obligatorio)')
@@ -18,7 +18,7 @@ class Cableoperadores(models.Model):
     correo = models.EmailField(max_length=100,verbose_name='Correo (Obligatorio)')
     ejecutiva = models.ForeignKey(User, on_delete=models.CASCADE)
     observaciones = models.TextField(max_length=1000, verbose_name='Observaciones (Obligatorio)', null=True, blank=True)
-    estado = models.CharField(max_length=100, choices=ESTADOS_CONTRATO, verbose_name='Estado (Obligatorio)')
+    estado = models.CharField(max_length=100, choices=ESTADOS, verbose_name='Estado (Obligatorio)')
     vencimiento_factura = models.PositiveIntegerField(null=True, blank=True)
     preliquidacion_num = models.PositiveIntegerField(null=True, blank=True, verbose_name='Preliquidacion Numero')
     preliquidacion_letra = models.CharField(max_length=100,null=True, blank=True, verbose_name='Preliquidacion Letra')

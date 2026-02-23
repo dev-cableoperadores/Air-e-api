@@ -51,11 +51,9 @@ class CableoperadoresList(generics.ListCreateAPIView):
         cached_data = cache.get(cache_key)
         
         if cached_data:
-            # print(f"DEBUG: Devolviendo lista desde CACHÉ con clave: {cache_key}")
             # Si encontramos datos en caché, los devolvemos directamente
             return Response(cached_data)
         
-        # print(f"DEBUG: Generando lista y guardando en CACHÉ con clave: {cache_key}")
         # 2. Si no hay caché, ejecutamos la lógica normal de ListCreateAPIView
         response = super().list(request, *args, **kwargs)
         
@@ -70,7 +68,6 @@ class CableoperadoresList(generics.ListCreateAPIView):
     # 🚨 Invalidar caché al crear un nuevo Cableoperador
     def perform_create(self, serializer):
         instance = serializer.save()
-        # ¡CORRECTO! Esta llamada es la que borra la caché.
         invalidate_list_cache(CABLEOPERADORES_LIST_CACHE_KEY)
         return instance
 

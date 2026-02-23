@@ -148,8 +148,7 @@ MONTO_ASEGURADO_POLIZA_CHOICES = [
 ]
 
 # Constantes para la app Cableoperadores
-# Estados de los Contratos
-ESTADOS_CONTRATO = [
+ESTADOS = [
     ('Contratado' , 'Contratado'),
     ('Finalizado' , 'Finalizado'),
     ('En_Renovacion' , 'En Renovacion'),
