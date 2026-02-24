@@ -135,7 +135,7 @@ class Proyectos(models.Model):
 from inspectores.models import KMZImport
 # Modelo para registrar los proyectos de inspección, con su información general, asignación de brigadas y estado de inspección  
 class ProyectosInspeccion(models.Model):
-    nombre = models.CharField(max_length=100)
+    nombre = models.CharField(max_length=100, null=True, blank=True)
     kmzimport = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
     brigadas_asignadas = models.ManyToManyField(Inspectores, related_name='inspecciones_proyectos')
     inspeccionado = models.BooleanField(default=False)
@@ -144,7 +144,7 @@ class ProyectosInspeccion(models.Model):
     class Meta:
         db_table = "Proyectos_Inspeccion"
     def __str__(self):
-        return self.nombre
+        return self.kmzimport.filename
     
 # inventario para registrar los postes y elementos inspeccionados del proyecto
 class InventarioGeneral(models.Model):

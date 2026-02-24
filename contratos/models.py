@@ -18,7 +18,7 @@ class Cable(models.Model):
     class Meta:
         db_table = "Cables"
     def __str__(self):
-        return f"Cables de Contrato {self.contrato.numero_contrato}"
+        return f"Cables de Contrato {self.contrato.cableoperador.nombre}"
 
 class Caja_empalme(models.Model):
     contrato = models.OneToOneField('Contratos', on_delete=models.CASCADE, primary_key=True, verbose_name="Contrato Asociado")
@@ -32,7 +32,7 @@ class Caja_empalme(models.Model):
     class Meta:
         db_table = "Cajas_empalme"
     def __str__(self):
-        return f"Cajas de Contrato {self.contrato.numero_contrato}"
+        return f"Cajas de Contrato {self.contrato.cableoperador.nombre}"
 
 class Reserva(models.Model):
     contrato = models.OneToOneField('Contratos', on_delete=models.CASCADE, primary_key=True,verbose_name="Contrato Asociado")
@@ -47,7 +47,7 @@ class Reserva(models.Model):
         db_table = "Reservas"
 
     def __str__(self):
-        return f"Reservas de Contrato {self.contrato.numero_contrato}"
+        return f"Reservas de Contrato {self.contrato.cableoperador.nombre}"
 
 class Nap(models.Model):
     contrato = models.OneToOneField('Contratos', on_delete=models.CASCADE, primary_key=True,verbose_name="Contrato Asociado")
@@ -60,6 +60,8 @@ class Nap(models.Model):
     tipo20 = models.PositiveIntegerField(verbose_name="20 metros", default=0)
     class Meta:
         db_table = "Naps"
+    def __str__(self):
+        return f"Reservas de Contrato {self.contrato.cableoperador.nombre}"
 
 class Contratos(models.Model):
     cableoperador = models.ForeignKey(Cableoperadores, on_delete=models.PROTECT)
