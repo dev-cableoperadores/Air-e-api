@@ -43,7 +43,7 @@ class ProyectosInspeccionView(generics.ListCreateAPIView):
     def get_queryset(self):
         user = self.request.user
         if user.is_staff == True:
-            return ProyectosInspeccion.objects.all().order_by('inspeccionado')
+            return ProyectosInspeccion.objects.all().order_by('inspeccionado', '-fecha_asignacion')
         else:
             return ProyectosInspeccion.objects.filter(brigadas_asignadas__user=user, inspeccionado=False)
 

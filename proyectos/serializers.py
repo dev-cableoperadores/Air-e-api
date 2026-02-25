@@ -406,9 +406,13 @@ class ProyectosInspectorSerializer(serializers.ModelSerializer):
 		many=True,
 		write_only=True,
 	)
+	numero_de_inventarios = serializers.SerializerMethodField(read_only=True)
 	class Meta:
 		model = ProyectosInspeccion
-		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id', 'inspeccionado'] 
+		fields = ['kmzimport', 'kmzimport_id', 'brigadas_asignadas', 'brigadas_asignadas_ids', 'nombre', 'id', 'inspeccionado', 'numero_de_inventarios']
+	def get_numero_de_inventarios(self, obj):
+		return obj.inventariogeneral_set.count()
+	
 
 # Serializadores para los modelos relacionados con InventarioGeneral
 class InventarioGeneralSerializer(serializers.ModelSerializer):

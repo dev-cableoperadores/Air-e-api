@@ -24,10 +24,10 @@ class GeoFeatureSerializer(serializers.ModelSerializer):
 
 class KMZImportSerializer(serializers.ModelSerializer):
     features = GeoFeatureSerializer(many=True, read_only=True)
-    
+    features_type_point = serializers.SerializerMethodField(read_only=True)
     class Meta:
         model = KMZImport
-        fields = ['id', 'filename', 'uploaded_at', 'features_count', 'features']
+        fields = ['id', 'filename', 'uploaded_at', 'features_count', 'features', 'features_type_point']
         
     # se filtro por el name GeoFeature, si el name se puede convertir en entero se envia si no no se envia
     def to_representation(self, instance):
@@ -42,3 +42,5 @@ class KMZImportSerializer(serializers.ModelSerializer):
                 continue
         representation['features'] = filtered_features
         return representation
+    def get_features_type_point(self, obj):
+        return obj.features.filter(feature_type='point').count()

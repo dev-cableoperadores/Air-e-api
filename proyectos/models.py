@@ -139,8 +139,8 @@ class ProyectosInspeccion(models.Model):
     kmzimport = models.ForeignKey(KMZImport, on_delete=models.CASCADE)
     brigadas_asignadas = models.ManyToManyField(Inspectores, related_name='inspecciones_proyectos')
     inspeccionado = models.BooleanField(default=False)
-    fecha_asignacion = models.DateField(auto_now_add=True)
-    fecha_inspeccion = models.DateField(null=True, blank=True)
+    fecha_asignacion = models.DateTimeField(auto_now_add=True)
+    fecha_inspeccion = models.DateTimeField(null=True, blank=True)
     class Meta:
         db_table = "Proyectos_Inspeccion"
     def __str__(self):

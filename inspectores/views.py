@@ -13,11 +13,18 @@ class InspectoresView(generics.ListCreateAPIView):
     serializer_class = InspectoresSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
 
-# Vistas para obtener, actualizar y eliminar un inspector por ID
+# Vistas para obtener, actualizar y eliminar un inspector por user_id (el FK hacia auth.User)
+
 class SingleInspectoresView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Inspectores.objects.all()
     serializer_class = InspectoresSerializer
     permission_classes = [IsGroupMemberForWriteAndDelete]
+    # use the related user id instead of the default pk field so the URL
+    # pattern can be defined with `<int:user_id>/` and the view will
+    # perform the lookup against the foreign key column that Django
+    # automatically creates (``user_id``).
+    lookup_field = 'user_id'
+    lookup_url_kwarg = 'user_id'
     
 # Vistas para manejar la importación de archivos KMZ, incluyendo listar y crear
 class KMZImportListCreateView(generics.ListCreateAPIView):
