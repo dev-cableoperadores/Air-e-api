@@ -43,4 +43,15 @@ class KMZImportSerializer(serializers.ModelSerializer):
         representation['features'] = filtered_features
         return representation
     def get_features_type_point(self, obj):
-        return obj.features.filter(feature_type='point').count()
+        count = 0
+        features = obj.features.all() 
+        
+        for feature in features:
+            try:
+                if feature.feature_type == 'point' and '[POSTE]' in feature.name:
+                    count += 1
+            except (ValueError, AttributeError):
+                continue
+                
+        return count
+        
