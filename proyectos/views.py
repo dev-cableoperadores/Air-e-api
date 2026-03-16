@@ -1,11 +1,20 @@
 from .models import *
 from .serializers import *
+from .models import Notificacion
 from rest_framework import generics, filters
 from API.permissions import IsGroupMemberForWriteAndDelete
 import django_filters
 from django_filters.rest_framework import DjangoFilterBackend
 # Importaciones para Caching
 from django.core.cache import cache # ¡IMPORTANTE para invalidar el caché!
+# Agrega estas importaciones al inicio del archivo
+from django.core.mail import send_mail
+from django.conf import settings as django_settings
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+
 
 # Create your views here.
 # Vista para listar y crear ingresos de proyectos
@@ -38,15 +47,47 @@ class IngresosNoVinculadosListView(generics.ListAPIView):
     
 # Vista para asignar proyectos a inspectores
 class ProyectosInspeccionView(generics.ListCreateAPIView):
-    #queryset = ProyectosInspeccion.objects.all()
     serializer_class = ProyectosInspectorSerializer
+
     def get_queryset(self):
         user = self.request.user
-        if user.is_staff == True:
+        if user.is_staff:
             return ProyectosInspeccion.objects.all().order_by('inspeccionado', '-fecha_asignacion')
-        else:
-            return ProyectosInspeccion.objects.filter(brigadas_asignadas__user=user, inspeccionado=False)
+        return ProyectosInspeccion.objects.filter(brigadas_asignadas__user=user, inspeccionado=False)
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        proyecto = serializer.save()
+        
+        print(f">>> Proyecto creado: {proyecto}")
+        print(f">>> Brigadas: {proyecto.brigadas_asignadas.all()}")
+
+        for inspector in proyecto.brigadas_asignadas.all():
+            user = inspector.user
+            titulo  = f"Nuevo proyecto asignado: {proyecto.nombre}"
+            mensaje = (
+                f"Hola {user.get_full_name() or user.username},\n\n"
+                f"Se te ha asignado el proyecto '{proyecto.nombre}' "
+                f"(KMZ: {proyecto.kmzimport.filename}).\n\n"
+                f"Ingresa a la aplicación para ver los detalles."
+            )
+            Notificacion.objects.create(usuario=user, titulo=titulo, mensaje=mensaje, proyecto=proyecto)
+
+            if user.email:
+                try:
+                    send_mail(
+                        subject=titulo,
+                        message=mensaje,
+                        from_email=django_settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=[user.email],
+                        fail_silently=True,
+                    )
+                except Exception:
+                    pass
+
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 # Vista para obtener, actualizar o eliminar una asignación de proyecto a inspector específico por su ID     
 class SingleProyectosInspeccionView(generics.RetrieveUpdateDestroyAPIView):
     queryset = ProyectosInspeccion.objects.all()
@@ -89,4 +130,17 @@ class PrstsInspeccionadosView(generics.ListCreateAPIView):
 class SinglePrstsInspeccionadosView(generics.RetrieveUpdateDestroyAPIView):
     queryset = PrstsInspeccionados.objects.all()
     serializer_class = PrstsInspeccionadosSerializers
-    
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def mis_notificaciones(request):
+    notifs = Notificacion.objects.filter(usuario=request.user)
+    serializer = NotificacionSerializer(notifs, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def marcar_leidas(request):
+    Notificacion.objects.filter(usuario=request.user, leida=False).update(leida=True)
+    return Response({'ok': True})

@@ -7,6 +7,8 @@ urlpatterns = [
     path('ingreso/<str:pk>/', views.SingleIngresoProyectoView.as_view(), name='single-ingreso-proyecto'),
     # Ruta para listar ingresos de proyectos que no están vinculados a ningún proyecto
     path('ingreso-no-vinculados/', views.IngresosNoVinculadosListView.as_view(), name='ingresos-no-vinculados'),
+    path('notificaciones/',      views.mis_notificaciones, name='notificaciones'),
+    path('notificaciones/leer/', views.marcar_leidas,      name='notificaciones-leer'),
     # --------------------------------------------------------------------------------------------------------------
     # --------------------------------------------------------------------------------------------------------------
     

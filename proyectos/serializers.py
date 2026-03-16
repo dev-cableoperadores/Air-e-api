@@ -6,6 +6,7 @@ from inspectores.serializers import InspectoresSerializer
 from cableoperadores.models import Cableoperadores
 from datetime import datetime, date, timedelta
 
+
 # Serializadores de los modelos de usos internos de Proyectos
 class CajaEmpalmeSerializer(serializers.ModelSerializer):
 	class Meta:
@@ -429,7 +430,6 @@ class InventarioGeneralSimpleSerializer(serializers.ModelSerializer):
 	class Meta:
 		model = InventarioGeneral
 		fields = ['id', 'proyecto', 'fecha', 'numero_poste_en_plano']
-
 # Serializadores para los modelos relacionados con PrstsInspeccionados
 class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
 	inventario = InventarioGeneralSimpleSerializer(read_only=True)
@@ -439,3 +439,12 @@ class PrstsInspeccionadosSerializers(serializers.ModelSerializer):
 	class Meta:
 		model = PrstsInspeccionados
 		fields = ['id','inventario','inventario_id', 'cableoperador','cableoperador_id', 'cable', 'caja_empalme', 'nap', 'reserva','stp','bajante', 'amplificador', 'fuentes', 'receptor_optico','antena','gabinete','otro','rf1','rf2', 'observaciones']
+
+# ↓ SOLO ESTO, borra todo lo demás que esté debajo de PrstsInspeccionadosSerializers
+from proyectos.models import Notificacion as NotificacionProyecto
+
+class NotificacionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = NotificacionProyecto
+        fields = ['id', 'titulo', 'mensaje', 'leida', 'creada_en', 'proyecto']
+        read_only_fields = ['id', 'titulo', 'mensaje', 'creada_en', 'proyecto']

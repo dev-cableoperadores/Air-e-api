@@ -195,3 +195,15 @@ class PrstsInspeccionados(models.Model):
     
     def __str__(self):
         return f"{self.inventario} - {self.cableoperador.nombre}"
+    
+class Notificacion(models.Model):
+    usuario   = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='notificaciones')
+    titulo    = models.CharField(max_length=200)
+    mensaje   = models.TextField()
+    leida     = models.BooleanField(default=False)
+    creada_en = models.DateTimeField(auto_now_add=True)
+    proyecto  = models.ForeignKey(ProyectosInspeccion, on_delete=models.CASCADE, null=True, blank=True, related_name='notificaciones')
+
+    class Meta:
+        db_table = 'Notificaciones'
+        ordering = ['-creada_en']

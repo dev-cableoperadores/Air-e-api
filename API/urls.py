@@ -40,4 +40,5 @@ urlpatterns = [
     path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     # Registration URL
     path('api/auth/', include('authentication.urls')),
+    path("api/inspec-excel/", include("inspec_excel.urls")),
 ]

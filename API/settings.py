@@ -28,10 +28,10 @@ load_dotenv(dotenv_path=env_path)
 SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 # Ejemplo de configuración
-ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1']
+ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1', 'localhost']
 #ALLOWED_HOSTS = []
 
 
@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'postes',
     'coordenadas',
     'dashboard',
+    'inspec_excel',
 ]
 
 MIDDLEWARE = [
@@ -118,34 +119,34 @@ WSGI_APPLICATION = 'API.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 """Esta configuración de base de datos es para MySQL. Si quieres usar PostgreSQL, reemplázala por la configuración de PostgreSQL que está comentada más abajo."""
-# DATABASES = {
-#  'default': {
-#       'ENGINE': 'django.db.backends.mysql',
-#      'NAME': os.getenv('DB_NAME'),
-#      'USER': os.getenv('DB_USER'),
-#      'PASSWORD': os.getenv('DB_PASSWORD'),
-#      'HOST': os.getenv('DB_HOST'),
-#      'PORT': os.getenv('DB_PORT'),
-#      'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
-#  }
-# }
+DATABASES = {
+  'default': {
+       'ENGINE': 'django.db.backends.mysql',
+      'NAME': os.getenv('DB_NAME'),
+      'USER': os.getenv('DB_USER'),
+      'PASSWORD': os.getenv('DB_PASSWORD'),
+      'HOST': os.getenv('DB_HOST'),
+      'PORT': os.getenv('DB_PORT'),
+      'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
+  }
+ }
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 
 """Configuración para PostgreSQL. Asegúrate de tener psycopg2 instalado y de que tu base de datos PostgreSQL esté configurada correctamente."""
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME_POSTGRES'),       # Carga el nombre de la DB
-        'USER': os.getenv('DB_USER_POSTGRES'),       # Carga el usuario
-        'PASSWORD': os.getenv('DB_PASSWORD_POSTGRES'), # Carga la contraseña
-         'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
-        'PORT': os.getenv('DB_PORT_POSTGRES'),       # Carga el puerto
-        'OPTIONS': {
-           # Supabase generalmente requiere SSL
-            'sslmode': 'require', 
-        },
-    }
-}
+#DATABASES = {
+#    'default': {
+#        'ENGINE': 'django.db.backends.postgresql',
+#        'NAME': os.getenv('DB_NAME_POSTGRES'),       # Carga el nombre de la DB
+#        'USER': os.getenv('DB_USER_POSTGRES'),       # Carga el usuario
+#        'PASSWORD': os.getenv('DB_PASSWORD_POSTGRES'), # Carga la contraseña
+#         'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
+#        'PORT': os.getenv('DB_PORT_POSTGRES'),       # Carga el puerto
+#        'OPTIONS': {
+#           # Supabase generalmente requiere SSL
+#            'sslmode': 'require', 
+#        },
+#    }
+#}
 """Configuración para SQLite. Útil para desarrollo local, pero no recomendado para producción. Si quieres usar SQLite, descomenta esta sección y comenta las otras configuraciones de base de datos."""
 # DATABASES = {
 #     'default': {
@@ -233,7 +234,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Configuración de REST Framework
 REST_FRAMEWORK = {
-     'DEFAULT_AUTHENTICATION_CLASSES': [
+    'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
@@ -257,7 +258,7 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/day',
+        'anon': '1000/day',
         'user': '2000/day',
     },
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
@@ -284,3 +285,24 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# ── Agregar en API/settings.py ───────────────────────────────────────────────
+# Configuración de email con Gmail
+# En tu .env agrega:
+#   EMAIL_HOST_USER=tucuenta@gmail.com
+#   EMAIL_HOST_PASSWORD=tu_app_password   ← contraseña de aplicación, NO la de Gmail
+
+EMAIL_BACKEND       = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST          = 'smtp.gmail.com'
+EMAIL_PORT          = 587
+EMAIL_USE_TLS       = True
+EMAIL_HOST_USER     = os.getenv('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+DEFAULT_FROM_EMAIL  = os.getenv('EMAIL_HOST_USER')
+
+# ── Cómo crear la contraseña de aplicación en Gmail ──────────────────────────
+# 1. Ve a myaccount.google.com
+# 2. Seguridad → Verificación en 2 pasos (debe estar activada)
+# 3. Seguridad → Contraseñas de aplicaciones
+# 4. Selecciona "Correo" + "Otro (nombre personalizado)" → Genera
+# 5. Copia esa contraseña de 16 caracteres al .env como EMAIL_HOST_PASSWORD
