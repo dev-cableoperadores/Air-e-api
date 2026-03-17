@@ -14,6 +14,10 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+# Push Notifications
+from pywebpush import webpush, WebPushException
+from inspectores.models import PushSubscription
+import json
 
 
 # Create your views here.
@@ -83,6 +87,29 @@ class ProyectosInspeccionView(generics.ListCreateAPIView):
                         recipient_list=[user.email],
                         fail_silently=True,
                     )
+                except Exception:
+                    pass
+
+            # Push notification al navegador del inspector
+            subscriptions = PushSubscription.objects.filter(user=user)
+            for sub in subscriptions:
+                try:
+                    webpush(
+                        subscription_info={
+                            "endpoint": sub.endpoint,
+                            "keys": {"p256dh": sub.p256dh, "auth": sub.auth}
+                        },
+                        data=json.dumps({
+                            "title": "📋 Nueva Asignación",
+                            "body": f"Se te asignó el proyecto: {proyecto.nombre}",
+                            "url": "/inspecciones/asignacion"
+                        }),
+                        vapid_private_key=django_settings.VAPID_PRIVATE_KEY,
+                        vapid_claims={"sub": "mailto:admin@aire.com"}
+                    )
+                except WebPushException as e:
+                    if e.response and e.response.status_code == 410:
+                        sub.delete()  # Subscription expirada
                 except Exception:
                     pass
 

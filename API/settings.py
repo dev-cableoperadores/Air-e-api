@@ -31,7 +31,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = True
 
 # Ejemplo de configuración
-ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1']
 #ALLOWED_HOSTS = []
 
 
@@ -56,7 +56,6 @@ INSTALLED_APPS = [
     'postes',
     'coordenadas',
     'dashboard',
-    'inspec_excel',
 ]
 
 MIDDLEWARE = [
@@ -78,22 +77,16 @@ FRONTEND_1 = os.getenv('HOST_FRONTEND')
 FRONTEND_2 = os.getenv('HOST_FRONTEND_A')
 FRONTEND_3 = os.getenv('HOST_TUNEL')
 
-# 🛑 CONFIGURACIÓN DE CORS
+# 🛑 CONFIGURACIÓN DE CORS - Filtra valores None
 CORS_ALLOWED_ORIGINS = [
-    FRONTEND_1,  # Si usas localhost en lugar de 127.0.0.1
-    FRONTEND_2,
-    FRONTEND_3,
-    # ej: "http://dominio-web.com"
+    origin for origin in [FRONTEND_1, FRONTEND_2, FRONTEND_3]
+    if origin is not None
 ]
 
-# 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF
+# 🛑 AÑADE ESTA LÍNEA para el chequeo de seguridad CSRF - Filtra valores None
 CSRF_TRUSTED_ORIGINS = [
-# Permite que este origen haga POST/PUT/DELETE
-    FRONTEND_1,  # Carga desde .env
-    FRONTEND_2,
-    FRONTEND_3,
-    # Si tienes un subdominio o usas HTTPS, añádelo aquí
-    # 'https://*.example.com',
+    origin for origin in [FRONTEND_1, FRONTEND_2, FRONTEND_3]
+    if origin is not None
 ]
 ROOT_URLCONF = 'API.urls'
 
@@ -120,33 +113,32 @@ WSGI_APPLICATION = 'API.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 """Esta configuración de base de datos es para MySQL. Si quieres usar PostgreSQL, reemplázala por la configuración de PostgreSQL que está comentada más abajo."""
 DATABASES = {
-  'default': {
-       'ENGINE': 'django.db.backends.mysql',
-      'NAME': os.getenv('DB_NAME'),
-      'USER': os.getenv('DB_USER'),
-      'PASSWORD': os.getenv('DB_PASSWORD'),
-      'HOST': os.getenv('DB_HOST'),
-      'PORT': os.getenv('DB_PORT'),
-      'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}
-  }
+ 'default': {
+      'ENGINE': 'django.db.backends.mysql',
+     'NAME': os.getenv('DB_NAME'),
+     'USER': os.getenv('DB_USER'),
+     'PASSWORD': os.getenv('DB_PASSWORD'),
+     'HOST': os.getenv('DB_HOST'),
+     'PORT': os.getenv('DB_PORT'),
+     'OPTIONS': {'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"}# Esto ayuda a evitar problemas con tipos de datos en MySQL 
  }
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+}
 
 """Configuración para PostgreSQL. Asegúrate de tener psycopg2 instalado y de que tu base de datos PostgreSQL esté configurada correctamente."""
-#DATABASES = {
-#    'default': {
-#        'ENGINE': 'django.db.backends.postgresql',
-#        'NAME': os.getenv('DB_NAME_POSTGRES'),       # Carga el nombre de la DB
-#        'USER': os.getenv('DB_USER_POSTGRES'),       # Carga el usuario
-#        'PASSWORD': os.getenv('DB_PASSWORD_POSTGRES'), # Carga la contraseña
-#         'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
-#        'PORT': os.getenv('DB_PORT_POSTGRES'),       # Carga el puerto
-#        'OPTIONS': {
-#           # Supabase generalmente requiere SSL
-#            'sslmode': 'require', 
-#        },
-#    }
-#}
+# Esto ayuda a evitar problemas con tipos de datos en MySQL DATABASES = {
+# Esto ayuda a evitar problemas con tipos de datos en MySQL     'default': {
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         'ENGINE': 'django.db.backends.postgresql',
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         'NAME': os.getenv('DB_NAME_POSTGRES'),       # Carga el nombre de la DB
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         'USER': os.getenv('DB_USER_POSTGRES'),       # Carga el usuario
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         'PASSWORD': os.getenv('DB_PASSWORD_POSTGRES'), # Carga la contraseña
+# Esto ayuda a evitar problemas con tipos de datos en MySQL          'HOST': os.getenv('DB_HOST_POSTGRES'),       # Carga el host
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         'PORT': os.getenv('DB_PORT_POSTGRES'),       # Carga el puerto
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         'OPTIONS': {
+# Esto ayuda a evitar problemas con tipos de datos en MySQL            # Supabase generalmente requiere SSL
+# Esto ayuda a evitar problemas con tipos de datos en MySQL             'sslmode': 'require', 
+# Esto ayuda a evitar problemas con tipos de datos en MySQL         },
+# Esto ayuda a evitar problemas con tipos de datos en MySQL     }
+# Esto ayuda a evitar problemas con tipos de datos en MySQL }
 """Configuración para SQLite. Útil para desarrollo local, pero no recomendado para producción. Si quieres usar SQLite, descomenta esta sección y comenta las otras configuraciones de base de datos."""
 # DATABASES = {
 #     'default': {
@@ -234,7 +226,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Configuración de REST Framework
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [
+     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
@@ -258,7 +250,7 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '1000/day',
+        'anon': '100/day',
         'user': '2000/day',
     },
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
@@ -280,29 +272,12 @@ SIMPLE_JWT = {
     'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
     'TOKEN_TYPE_CLAIM': 'token_type',
 }
+# VAPID Keys for Web Push Notifications
+VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY')
+VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY')
+
 STORAGES = {
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
-
-# ── Agregar en API/settings.py ───────────────────────────────────────────────
-# Configuración de email con Gmail
-# En tu .env agrega:
-#   EMAIL_HOST_USER=tucuenta@gmail.com
-#   EMAIL_HOST_PASSWORD=tu_app_password   ← contraseña de aplicación, NO la de Gmail
-
-EMAIL_BACKEND       = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST          = 'smtp.gmail.com'
-EMAIL_PORT          = 587
-EMAIL_USE_TLS       = True
-EMAIL_HOST_USER     = os.getenv('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL  = os.getenv('EMAIL_HOST_USER')
-
-# ── Cómo crear la contraseña de aplicación en Gmail ──────────────────────────
-# 1. Ve a myaccount.google.com
-# 2. Seguridad → Verificación en 2 pasos (debe estar activada)
-# 3. Seguridad → Contraseñas de aplicaciones
-# 4. Selecciona "Correo" + "Otro (nombre personalizado)" → Genera
-# 5. Copia esa contraseña de 16 caracteres al .env como EMAIL_HOST_PASSWORD
