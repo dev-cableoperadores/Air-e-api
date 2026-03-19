@@ -31,7 +31,7 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = True
 
 # Ejemplo de configuración
-ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1']
+ALLOWED_HOSTS = [os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost'), '127.0.0.1','localhost']
 #ALLOWED_HOSTS = []
 
 
@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'postes',
     'coordenadas',
     'dashboard',
+    'rastreo',
 ]
 
 MIDDLEWARE = [
@@ -272,7 +273,7 @@ SIMPLE_JWT = {
     'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
     'TOKEN_TYPE_CLAIM': 'token_type',
 }
-# VAPID Keys for Web Push Notifications
+# Son las keys necesarias para que funcione las notifiaciones a los inspectores :D pd: Asegúrate de tener estas variables en tu .env para que las notificaciones funcionen correctamente. Si no las tienes, las notificaciones no se enviarán y podrías ver errores relacionados con VAPID keys, suerte con el codigo espagueti :D.
 VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY')
 VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY')
 

@@ -43,4 +43,5 @@ urlpatterns = [
     # Push Notifications
     path('api/push/', include('inspectores.push_urls')),
     path("api/inspec-excel/", include("inspec_excel.urls")),
+    path('api/rastreo/', include('rastreo.urls')),
 ]
